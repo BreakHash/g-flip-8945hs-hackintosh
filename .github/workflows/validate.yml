@@ -1,0 +1,15 @@
+name: Validate public snapshot
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 scripts/validate-public.py
+      - run: python3 scripts/test-helpers.py
+      - run: python3 -m compileall -q scripts
+      - run: bash -n scripts/install-runtime.sh scripts/desktop-gpu.sh runtime-overlay/gpu/phxboot.sh runtime-overlay/gpu/full.sh runtime-overlay/gpu/bringup5.sh runtime-overlay/gpu/kinst.sh

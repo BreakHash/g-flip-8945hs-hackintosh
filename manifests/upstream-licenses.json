@@ -1,0 +1,58 @@
+[
+  {
+    "repository": "acidanthera/OpenCorePkg",
+    "licenseFile": "licenses/acidanthera--OpenCorePkg-LICENSE.txt",
+    "source": "https://github.com/acidanthera/OpenCorePkg/blob/master/LICENSE.txt",
+    "blobSHA": "9a15cce349e6e8a4eeaf3b31fbb3cfe7a3214856"
+  },
+  {
+    "repository": "acidanthera/Lilu",
+    "licenseFile": "licenses/acidanthera--Lilu-LICENSE.txt",
+    "source": "https://github.com/acidanthera/Lilu/blob/master/LICENSE.txt",
+    "blobSHA": "0c9c29f321b2520daecb4f728afb80fdad4a478f"
+  },
+  {
+    "repository": "acidanthera/BrcmPatchRAM",
+    "licenseFile": "licenses/acidanthera--BrcmPatchRAM-LICENSE.txt",
+    "source": "https://github.com/acidanthera/BrcmPatchRAM/blob/master/LICENSE",
+    "blobSHA": "d6a93266f748d606b884f9434ff662fe80b9dc21"
+  },
+  {
+    "repository": "OpenIntelWireless/IntelBluetoothFirmware",
+    "licenseFile": "licenses/OpenIntelWireless--IntelBluetoothFirmware-LICENSE.txt",
+    "source": "https://github.com/OpenIntelWireless/IntelBluetoothFirmware/blob/master/LICENSE",
+    "blobSHA": "f288702d2fa16d3cdf0035b15a9fcbc552cd88e7"
+  },
+  {
+    "repository": "OpenIntelWireless/itlwm",
+    "licenseFile": "licenses/OpenIntelWireless--itlwm-LICENSE.txt",
+    "source": "https://github.com/OpenIntelWireless/itlwm/blob/master/LICENSE",
+    "blobSHA": "d159169d1050894d3ea3b98e1c965c4058208fe1"
+  },
+  {
+    "repository": "retropineaple/ForbiddenItlwm",
+    "licenseFile": "licenses/retropineaple--ForbiddenItlwm-LICENSE.txt",
+    "source": "https://github.com/retropineaple/ForbiddenItlwm/blob/main/LICENSE",
+    "blobSHA": "d159169d1050894d3ea3b98e1c965c4058208fe1"
+  },
+  {
+    "repository": "dhinakg/AMFIPass",
+    "status": "license lookup unavailable"
+  },
+  {
+    "repository": "acidanthera/NVMeFix",
+    "licenseFile": "licenses/acidanthera--NVMeFix-LICENSE.txt",
+    "source": "https://github.com/acidanthera/NVMeFix/blob/master/LICENSE.txt",
+    "blobSHA": "928872867681eebf3a7f82f8ebb85097b74e6aa3"
+  },
+  {
+    "repository": "acidanthera/VirtualSMC",
+    "licenseFile": "licenses/acidanthera--VirtualSMC-LICENSE.txt",
+    "source": "https://github.com/acidanthera/VirtualSMC/blob/master/LICENSE.txt",
+    "blobSHA": "0dbc9af34cacc20c224de4b16a41b643f45f88a5"
+  },
+  {
+    "repository": "USBToolBox/kext",
+    "status": "license lookup unavailable"
+  }
+]

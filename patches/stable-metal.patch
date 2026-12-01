@@ -1,0 +1,594 @@
+--- a/Makefile
++++ b/Makefile
+@@ -66,6 +66,7 @@
+ 	python3 tests/test_render_load_failure.py
+ 	python3 tests/test_format_view_clear.py
+ 	python3 tests/test_render_surface_clear.py
++	python3 tests/test_plugin_pointer_lifetime.py
+ 	python3 tests/test_scanout_dump.py
+ 	python3 tests/test_phxctl_cli.py
+ 	python3 tests/test_bringup_failures.py
+--- a/src/nmplugin/NVMTLDevice_contract.m
++++ b/src/nmplugin/NVMTLDevice_contract.m
+@@ -58,11 +58,17 @@
+         return b;
+     }
+     if (nvmtl_vk_buffer_create(a1, 1, &b->_b) || !b->_b.map) {
++        b->_hostDealloc = nil; // failure does not transfer the caller's allocation
+         nvmtl_alloc_failed("newBufferWithBytesNoCopy");
+         nvlog("newBufferWithBytesNoCopy: could neither import nor allocate %lu bytes -> nil", (unsigned long)a1);
+         return nil;
+     }
+-    memcpy(b->_b.map, a0, a1);
++    if (!nvmtl_host_alias_create(a0, (size_t)a1, &b->_hostAlias)) {
++        b->_hostDealloc = nil; // creation failed: ownership never transferred
++        nvlog("newBufferWithBytesNoCopy: cannot retain the caller's %lu-byte mapping -> nil", (unsigned long)a1);
++        return nil;
++    }
++    memcpy(b->_b.map, nvmtl_host_alias_data(&b->_hostAlias), a1);
+     b->_hostPtr = a0; b->_hostLen = (size_t)a1;
+     { static int said; if (!said++) nvlog("newBufferWithBytesNoCopy: COPIED %lu bytes at %p (import alignment %zu) \u2014 resynced at every submission",
+                                           (unsigned long)a1, a0, nvmtl_vk_host_import_align()); }
+--- a/src/nmplugin/NVMTLEventSync.m
++++ b/src/nmplugin/NVMTLEventSync.m
+@@ -675,7 +675,8 @@
+             NSMutableArray *settled = [NSMutableArray new];
+             for (NVMTLTexture *texture in nvmtl_ws_part_landed(self, _nextPart, settled)) if (![texture nvmtlSurfaceOut]) published = NO;
+             if (!nvmtl_ws_publish_settled(settled, self)) published = NO;
+-            for (NVMTLBuffer *buffer in nvmtl_submission_copies(part->resources, YES)) nvmtl_buffer_sync_out(buffer);
++            for (NVMTLBuffer *buffer in nvmtl_submission_copies(part->resources, YES))
++                if (!nvmtl_buffer_sync_out(buffer)) published = NO;
+         }
+         if (!published) {
+             [self nvmtlFinishExecution:[NSError errorWithDomain:MTLCommandBufferErrorDomain code:MTLCommandBufferErrorInternal
+--- a/src/nmplugin/NVMTLObjects.h
++++ b/src/nmplugin/NVMTLObjects.h
+@@ -10,6 +10,7 @@
+ #import <IOSurface/IOSurface.h>
+ #include "nvmtl_vk.h"
+ #include "nvmtl_cmd_refusal.h"
++#include "nvmtl_host_alias.h"
+ 
+ static inline NSMutableData *nvmtl_fc_storage(NSUInteger count) {
+     const NSUInteger stride = 2 * sizeof(uint32_t) + sizeof(void *) + 16;
+@@ -19,6 +20,7 @@
+ @class NVMTLHeap;
+ @interface NVMTLBuffer : NSObject <MTLBuffer> { @public nvk_buffer _b; MTLStorageMode _storage; NVMTLHeap *_heap; NSUInteger _heapOffset;
+     void *_hostPtr; size_t _hostLen; id _hostDealloc;
++    nvmtl_host_alias _hostAlias;
+     NVMTLHeap *_subHeap; NSUInteger _subCharge; BOOL _aliased;
+     nvk_buffer _shadow; int _syncOut; int _zshadow;
+     NSUInteger _dirtyLo, _dirtyHi; } @end
+@@ -31,7 +33,14 @@
+         __atomic_store_n(&b->_zshadow, 0, __ATOMIC_RELEASE); return; }
+     while (__atomic_load_n(&b->_zshadow, __ATOMIC_ACQUIRE) == 2) sched_yield();
+ }
+-static inline void *nvmtl_buf_cpu(NVMTLBuffer *b) { nvmtl_buf_settle(b); return b->_shadow.map ? b->_shadow.map : b->_b.map; }
++static inline void *nvmtl_buf_cpu(NVMTLBuffer *b) {
++    if (!b) return NULL;
++    nvmtl_buf_settle(b);
++    // Internal CPU access must follow the retained backing, even if the caller
++    // has recycled its original NoCopy virtual address. Public contents stays unchanged.
++    if (b->_hostPtr) return nvmtl_host_alias_data(&b->_hostAlias);
++    return b->_shadow.map ? b->_shadow.map : b->_b.map;
++}
+ @interface NVMTLTexture : NSObject <MTLTexture> {
+   @public nvk_image _i; nvk_queue *_q; IOSurfaceRef _surf; MTLPixelFormat _fmt; NSUInteger _plane;
+   NVMTLHeap *_heap; NSUInteger _heapOffset;
+--- a/src/nmplugin/NVMTLObjects.m
++++ b/src/nmplugin/NVMTLObjects.m
+@@ -51,7 +51,7 @@
+ @class NVMTLBuffer;
+ static void nvmtl_buffer_sync_in(NVMTLBuffer *b);
+ @class NVMTLCommandBuffer;
+-static void nvmtl_buffer_sync_out(NVMTLBuffer *b);
++static BOOL nvmtl_buffer_sync_out(NVMTLBuffer *b);
+ static void nvbt(const char *tag, int *count, int max) {
+     if (*count >= max) return; (*count)++;
+     extern const char *nvmtl_log_path(void);
+@@ -776,7 +776,7 @@
+ - (id<MTLTexture>)newTiledTextureWithDescriptor:(MTLTextureDescriptor *)d offset:(NSUInteger)offset bytesPerRow:(NSUInteger)bpr {
+     id<MTLTexture> t = [self newTextureWithDescriptor:d offset:offset bytesPerRow:bpr];
+     if (t || !d) return t;
+-    void *base = [self contents];
++    void *base = nvmtl_buf_cpu(self);
+     // the last row ends after its own pixels, not a whole bytesPerRow on: CoreAnimation hands over 16x16 images at the
+     // end of 8 KB buffers whose padded last row would run 16 bytes past it (offset 2576, bytesPerRow 352, 2026-10-21)
+     extern int nvmtl_pixfmt_public(MTLPixelFormat f, uint32_t *vk, uint32_t *bpp, int *a8);
+@@ -894,15 +894,20 @@
+ - (void)removeAllDebugMarkers {}
+ void nvmtl_vk_buffer_retire(nvk_buffer *b);
+ - (void)dealloc {
++    // Retirement clears the Vulkan descriptors, including imported pointers.
++    // Preserve the callback's original allocation before either descriptor is retired.
++    void *deallocBytes = _hostPtr ?: (_shadow.map ?: _b.map);
++    const NSUInteger deallocLength = (NSUInteger)(_hostLen ?: _b.size);
+     if (_b.buf && nvmtl_trace_on()) nvtrace("BUFFREE 0x%llx len %zu", (unsigned long long)nvmtl_vk_buffer_address(&_b), _b.size);
+     for (uint32_t k = 0; k < _nbpk; k++) nvmtl_vk_image_destroy(&_bpk[k].img);
+     free(_bpk); _bpk = NULL; _nbpk = 0;
+     nvmtl_vk_buffer_retire(&_b); if (_shadow.buf) nvmtl_vk_buffer_retire(&_shadow);
++    nvmtl_host_alias_release(&_hostAlias);
+     if (_subHeap) { NVMTLHeap *h = _subHeap; NSUInteger c = _subCharge; _subHeap = nil; _subCharge = 0;
+                     if (_subPlaced && c) { _subPlaced = NO; [h nvmtlGiveRange:_heapOffset length:c]; }
+                     [h nvmtlReleaseSubAllocation:c]; }
+     if (_hostDealloc) { void (^d)(void *, NSUInteger) = _hostDealloc; _hostDealloc = nil;
+-                        d(_hostPtr ?: _b.map, (NSUInteger)(_hostLen ?: _b.size)); } }
++                        d(deallocBytes, deallocLength); } }
+ - (MTLStorageMode)storageMode { return _storage; }
+ - (void *)contents { nvmtl_buf_settle(self); return _shadow.map ? _shadow.map : (_hostPtr ? _hostPtr : _b.map); }
+ - (id<MTLHeap>)heap { return _heap ?: _subHeap; }
+@@ -1244,10 +1249,10 @@
+     }
+ }
+ static void nvmtl_buffer_sync_in(NVMTLBuffer *b);
+-static void nvmtl_buffer_sync_out(NVMTLBuffer *b);
++static BOOL nvmtl_buffer_sync_out(NVMTLBuffer *b);
+ // The CPU's view of a buffer texture's bytes (NULL for a buffer the CPU cannot see) and a hash of its rows.
+ static const uint8_t *nvmtl_buftex_bytes(NVMTLTexture *r) {
+-    const uint8_t *p = (const uint8_t *)[r->_backBuf contents];
++    const uint8_t *p = (const uint8_t *)nvmtl_buf_cpu(r->_backBuf);
+     return p ? p + r->_backOff : NULL;
+ }
+ static uint64_t nvmtl_buftex_hash(NVMTLTexture *r, const uint8_t *p) {
+@@ -1336,7 +1341,7 @@
+         if (nvmtl_vk_image_host_xfer(r->_q, &r->_i, &r->_backBuf->_b, r->_backOff, r->_backBPR, 0)) {
+             static int said; if (said++ < 4) nvlog("buffer texture copy: write-back FAILED (%ux%u at offset %lu)", r->_i.w, r->_i.h, (unsigned long)r->_backOff);
+             return NO; }
+-        nvmtl_buffer_sync_out(r->_backBuf);
++        if (!nvmtl_buffer_sync_out(r->_backBuf)) return NO;
+         const uint8_t *p = nvmtl_buftex_bytes(r);
+         if (p) { r->_bufHash = nvmtl_buftex_hash(r, p); r->_bufHashed = YES; }
+         }
+@@ -1476,7 +1481,7 @@
+       fromRegion:(MTLRegion)region mipmapLevel:(NSUInteger)level slice:(NSUInteger)slice {
+     if (!nvmtl_region_fits(region, level, slice)) { nvlog("getBytes:slice: the region does not fit the copy path — REFUSED"); return; }
+     if (_tbView) {
+-        uint8_t *src = (uint8_t *)[(id<MTLBuffer>)_backBuf contents];
++        uint8_t *src = (uint8_t *)nvmtl_buf_cpu(_backBuf);
+         if (!src || region.origin.x > _i.w || region.size.width > _i.w - region.origin.x) { nvlog("getBytes: texture buffer is not CPU-visible or the region is outside it"); return; }
+         memcpy(bytes, src + _backOff + region.origin.x * _i.bpp, region.size.width * _i.bpp); return; }
+     if (level >= [self mipmapLevelCount]) { nvlog("getBytes: mip level %lu — this texture has %lu", (unsigned long)level, (unsigned long)[self mipmapLevelCount]); return; }
+@@ -1540,7 +1545,7 @@
+             withBytes:(const void *)bytes bytesPerRow:(NSUInteger)row bytesPerImage:(NSUInteger)img {
+     if (!nvmtl_region_fits(region, level, slice)) { nvlog("replaceRegion:slice: the region does not fit the copy path — REFUSED"); return; }
+     if (_tbView) {
+-        id<MTLBuffer> bb = (id<MTLBuffer>)_backBuf; uint8_t *dst = (uint8_t *)[bb contents];
++        id<MTLBuffer> bb = (id<MTLBuffer>)_backBuf; uint8_t *dst = (uint8_t *)nvmtl_buf_cpu(_backBuf);
+         if (!dst || region.origin.x > _i.w || region.size.width > _i.w - region.origin.x) { nvlog("replaceRegion: texture buffer is not CPU-visible or the region is outside it"); return; }
+         const NSUInteger at = _backOff + region.origin.x * _i.bpp, len = region.size.width * _i.bpp; memcpy(dst + at, bytes, len);
+         if (bb.storageMode == MTLStorageModeManaged) [bb didModifyRange:NSMakeRange(at, len)];
+@@ -4284,6 +4289,27 @@
+ static pthread_mutex_t g_nvc_lk = PTHREAD_MUTEX_INITIALIZER;
+ static _Atomic unsigned long g_nvc_ran, g_nvc_verified, g_nvc_refused, g_nvc_skips;
+ #define NVC_SKIP(why) do { const unsigned long k_ = ++g_nvc_skips; if (k_ <= 16) nvlog("nvconv: not taken - %s (%lu)", why, k_); return 0; } while (0)
++// Prepare every verification allocation before encoding any commands. Refuse
++// the optional fast path if allocation or CPU mapping fails.
++static NSArray<id<MTLBuffer>> *nvmtl_nvconv_buffers(id<MTLDevice> dev, NSUInteger bytes, id<MTLBuffer> *result) {
++    if (!result) return nil;
++    *result = nil;
++    if (!dev || !bytes) return nil;
++    const NSUInteger resultBytes = 32 + 48;
++    id<MTLBuffer> res = [dev newBufferWithLength:resultBytes options:MTLResourceStorageModeShared];
++    void *mapped = res.contents;
++    if (!res || !mapped || res.length < resultBytes) return nil;
++    NSMutableArray<id<MTLBuffer>> *scratch = [NSMutableArray arrayWithCapacity:NVC_NVAR];
++    if (!scratch) return nil;
++    for (uint32_t v = 0; v < NVC_NVAR; v++) {
++        id<MTLBuffer> buffer = [dev newBufferWithLength:bytes options:MTLResourceStorageModePrivate];
++        if (!buffer || buffer.length < bytes) return nil;
++        [scratch addObject:buffer];
++    }
++    memset(mapped, 0, resultBytes);
++    *result = res;
++    return scratch;
++}
+ static BOOL nvmtl_nvconv_ready(id<MTLDevice> dev) {
+     static int on = -1;
+     if (on >= 0) return on;
+@@ -4358,13 +4384,17 @@
+     pthread_mutex_lock(&g_nvc_lk); NSNumber *st = g_nvc_state[key]; if (!st) g_nvc_state[key] = @0; pthread_mutex_unlock(&g_nvc_lk);
+     if (st.intValue > 0) { nvmtl_nvconv_run(e, ours, og, (uint32_t)(st.intValue - 1)); g_nvc_ran++; return 1; }
+     if (st) { static _Atomic unsigned long pend; if (st.intValue == 0 && ++pend <= 8) nvlog("nvconv: still pending (%lu)", (unsigned long)pend); return 0; }
++    id<MTLBuffer> res = nil;
++    NSArray<id<MTLBuffer>> *scratchBuffers = nvmtl_nvconv_buffers(dev, (NSUInteger)nout * 4, &res);
++    if (!scratchBuffers) {
++        pthread_mutex_lock(&g_nvc_lk); g_nvc_state[key] = @(-1); pthread_mutex_unlock(&g_nvc_lk);
++        NVC_SKIP("verification buffer allocation or mapping failed");
++    }
+     e->_nvcIn = YES; [e dispatchThreadgroups:grid threadsPerThreadgroup:tg]; e->_nvcIn = NO;
+     id<MTLBuffer> outBuf = bo[0]; const NSUInteger outOff = [bo[1] unsignedLongValue];
+-    id<MTLBuffer> res = [dev newBufferWithLength:32 + 48 options:MTLResourceStorageModeShared];
+-    memset(res.contents, 0, 32 + 48);
+     const uint32_t n = (uint32_t)nout;
+     for (uint32_t v = 0; v < NVC_NVAR; v++) {
+-        id<MTLBuffer> scratch = [dev newBufferWithLength:(NSUInteger)nout * 4 options:MTLResourceStorageModePrivate];
++        id<MTLBuffer> scratch = scratchBuffers[v];
+         [e setBuffer:scratch offset:0 atIndex:nar - 1];
+         nvmtl_nvconv_run(e, ours, og, v);
+         NVMTLComputePipelineState *saved = e->_ps; NSMutableDictionary *savedTG = e->_tgLen;
+@@ -5831,19 +5861,23 @@
+ {
+     if (!b || !b->_hostPtr || !b->_b.map || !b->_hostLen) return;
+     const uint64_t t0 = nvmtl_perf_now();
+-    memcpy(b->_b.map, b->_hostPtr, b->_hostLen);
++    memcpy(b->_b.map, nvmtl_host_alias_data(&b->_hostAlias), b->_hostLen);
+     nvmtl_perf_note(NVP_SYNCIN, t0, b->_hostLen);
+ }
+ 
+-static void nvmtl_buffer_sync_out(NVMTLBuffer *b)
++static BOOL nvmtl_buffer_sync_out(NVMTLBuffer *b)
+ {
+     if (b && b->_shadow.map) {
+         if (b->_syncOut) { b->_syncOut = 0; __atomic_store_n(&b->_zshadow, 0, __ATOMIC_RELEASE);
+-            if (nvmtl_vk_copy_buffer(nvmtl_device_queue(), &b->_b, 0, &b->_shadow, 0, b->_b.size)) nvlog("commit: managed sync-out of %zu bytes FAILED", b->_b.size); }
+-        return;
+-    }
+-    if (!b || !b->_hostPtr || !b->_b.map || !b->_hostLen) return;
++            if (nvmtl_vk_copy_buffer(nvmtl_device_queue(), &b->_b, 0, &b->_shadow, 0, b->_b.size)) {
++                nvlog("commit: managed sync-out of %zu bytes FAILED", b->_b.size); return NO; } }
++        return YES;
++    }
++    if (!b || !b->_hostPtr || !b->_b.map || !b->_hostLen) return YES;
++    void *destination = nvmtl_host_alias_data(&b->_hostAlias);
++    if (!destination || b->_hostLen > b->_b.size) return NO;
+     const uint64_t t0 = nvmtl_perf_now();
+-    memcpy(b->_hostPtr, b->_b.map, b->_hostLen);
++    memcpy(destination, b->_b.map, b->_hostLen);
+     nvmtl_perf_note(NVP_SYNCOUT, t0, b->_hostLen);
+-}
++    return YES;
++}
+--- /dev/null
++++ b/src/nmplugin/nvmtl_host_alias.h
+@@ -0,0 +1,56 @@
++/* SPDX-License-Identifier: MIT */
++#ifndef NVMTL_HOST_ALIAS_H
++#define NVMTL_HOST_ALIAS_H
++#include <mach/mach.h>
++#include <mach/mach_vm.h>
++#include <stdint.h>
++#include <stddef.h>
++
++typedef struct nvmtl_host_alias {
++    mach_vm_address_t base;
++    mach_vm_size_t span;
++    size_t offset;
++} nvmtl_host_alias;
++
++/* Keep the backing memory object alive without exposing our private mapping.
++ * Reusing or unmapping the caller's virtual address must not redirect a late
++ * GPU readback into a new allocation at that same address. */
++static inline int nvmtl_host_alias_create(const void *bytes, size_t length, nvmtl_host_alias *out)
++{
++    if (!out || out->base || out->span || !bytes || !length) return 0;
++    const mach_vm_address_t address = (mach_vm_address_t)(uintptr_t)bytes;
++    const mach_vm_size_t page = vm_page_size;
++    if (!page || (page & (page - 1)) || length > UINT64_MAX - address) return 0;
++    const mach_vm_size_t offset = address & (page - 1);
++    if (length > UINT64_MAX - offset || offset + length > UINT64_MAX - (page - 1)) return 0;
++    const mach_vm_size_t span = (offset + length + page - 1) & ~(page - 1);
++    mach_vm_address_t alias = 0;
++    vm_prot_t current = VM_PROT_NONE, maximum = VM_PROT_NONE;
++    kern_return_t result = mach_vm_remap(mach_task_self(), &alias, span, 0, VM_FLAGS_ANYWHERE,
++        mach_task_self(), address - offset, FALSE, &current, &maximum, VM_INHERIT_NONE);
++    if (result != KERN_SUCCESS) return 0;
++    const vm_prot_t needed = VM_PROT_READ | VM_PROT_WRITE;
++    if ((maximum & needed) != needed ||
++        ((current & needed) != needed && mach_vm_protect(mach_task_self(), alias, span, FALSE, needed) != KERN_SUCCESS)) {
++        mach_vm_deallocate(mach_task_self(), alias, span);
++        return 0;
++    }
++    out->base = alias;
++    out->span = span;
++    out->offset = (size_t)offset;
++    return 1;
++}
++
++static inline void *nvmtl_host_alias_data(const nvmtl_host_alias *alias)
++{
++    return alias && alias->base ? (void *)(uintptr_t)(alias->base + alias->offset) : NULL;
++}
++
++static inline void nvmtl_host_alias_release(nvmtl_host_alias *alias)
++{
++    if (!alias) return;
++    if (alias->base && alias->span) mach_vm_deallocate(mach_task_self(), alias->base, alias->span);
++    alias->base = alias->span = 0;
++    alias->offset = 0;
++}
++#endif
+--- /dev/null
++++ b/tests/plugin_pointer_probe.m.in
+@@ -0,0 +1,180 @@
++#import <Foundation/Foundation.h>
++#import <Metal/Metal.h>
++#include <assert.h>
++#include <sched.h>
++#include <stdio.h>
++#include <string.h>
++#include "nmplugin/nvmtl_host_alias.h"
++
++typedef struct { uint64_t buf; void *map; size_t size; int owned; } nvk_buffer;
++typedef struct { uint32_t w, h, bpp; } nvk_image;
++typedef struct { nvk_image img; } nvmtl_park_t;
++@interface NVMTLHeap : NSObject
++- (void)nvmtlGiveRange:(NSUInteger)offset length:(NSUInteger)length;
++- (void)nvmtlReleaseSubAllocation:(NSUInteger)length;
++@end
++@implementation NVMTLHeap
++- (void)nvmtlGiveRange:(NSUInteger)offset length:(NSUInteger)length {}
++- (void)nvmtlReleaseSubAllocation:(NSUInteger)length {}
++@end
++@interface NVMTLBuffer : NSObject {
++@public nvk_buffer _b, _shadow;
++    MTLStorageMode _storage; MTLResourceOptions _ropt;
++    void *_hostPtr; size_t _hostLen; id _hostDealloc;
++    nvmtl_host_alias _hostAlias;
++    NVMTLHeap *_subHeap; NSUInteger _subCharge, _heapOffset;
++    BOOL _subPlaced; int _zshadow;
++    uint32_t _nbpk; nvmtl_park_t *_bpk;
++}
++- (void *)contents;
++- (NSUInteger)length;
++- (void)didModifyRange:(NSRange)range;
++@end
++@interface NVMTLDevice : NSObject
++- (id)newBufferWithLength:(NSUInteger)length options:(MTLResourceOptions)options;
++- (id)newBufferWithBytesNoCopy:(void *)bytes length:(NSUInteger)length
++                     options:(NSUInteger)options deallocator:(id)deallocator;
++@end
++static int imports, failCreate, allocation, failAt = -1, noMapAt = -1, shortAt = -1;
++static void nvlog(const char *fmt, ...) {}
++static void nvtrace(const char *fmt, ...) {}
++static int nvmtl_trace_on(void) { return 0; }
++static uint64_t nvmtl_vk_buffer_address(nvk_buffer *b) { return 0; }
++static void nvmtl_vk_image_destroy(nvk_image *i) {}
++static void nvmtl_alloc_failed(const char *where) {}
++static size_t nvmtl_vk_host_import_align(void) { return vm_page_size; }
++static int nvmtl_vk_buffer_import_host(void *bytes, size_t length, nvk_buffer *out) {
++    if (!imports) return -1;
++    *out = (nvk_buffer){ .buf = 1, .map = bytes, .size = length }; return 0;
++}
++static int nvmtl_vk_buffer_create(size_t length, int host, nvk_buffer *out) {
++    if (failCreate) return -1;
++    *out = (nvk_buffer){ .buf = 1, .size = length, .owned = host };
++    if (host) { out->map = calloc(1, length); assert(out->map); }
++    return 0;
++}
++void nvmtl_vk_buffer_retire(nvk_buffer *b) {
++    if (b->owned) free(b->map);
++    memset(b, 0, sizeof *b);
++}
++@implementation NVMTLBuffer
++- (void *)contents { return _shadow.map ?: (_hostPtr ?: _b.map); }
++- (NSUInteger)length { return _b.size; }
++- (void)didModifyRange:(NSRange)range {}
++/* PRODUCTION_DEALLOC */
++@end
++/* PRODUCTION_SETTLE */
++/* PRODUCTION_CPU */
++@interface NVMTLTexture : NSObject {
++@public NVMTLBuffer *_backBuf; NSUInteger _backOff, _backBPR; nvk_image _i;
++}
++@end
++@implementation NVMTLTexture @end
++/* PRODUCTION_TEXTURE */
++/* PRODUCTION_HASH */
++@implementation NVMTLDevice
++- (id)newBufferWithLength:(NSUInteger)length options:(MTLResourceOptions)options {
++    int call = allocation++;
++    if (call == failAt) return nil;
++    NVMTLBuffer *b = [NVMTLBuffer new];
++    assert(!nvmtl_vk_buffer_create(length, options != MTLResourceStorageModePrivate, &b->_b));
++    if (call == noMapAt) { free(b->_b.map); b->_b.map = NULL; }
++    if (call == shortAt) b->_b.size = length - 1;
++    return b;
++}
++/* PRODUCTION_CONSTRUCTOR */
++@end
++#define NVC_NVAR 5
++/* PRODUCTION_CONV */
++
++static void reset(void) {
++    imports = failCreate = allocation = 0;
++    failAt = noMapAt = shortAt = -1;
++}
++static void ownership(int import, BOOL managed) {
++    reset(); imports = import;
++    mach_vm_address_t address = 0;
++    size_t length = managed ? 1u << 20 : vm_page_size;
++    assert(mach_vm_allocate(mach_task_self(), &address, length, VM_FLAGS_ANYWHERE) == KERN_SUCCESS);
++    void *bytes = (void *)address;
++    __block int callbacks = 0;
++    @autoreleasepool {
++        NVMTLDevice *d = [NVMTLDevice new];
++        id buffer = [d newBufferWithBytesNoCopy:bytes length:length
++            options:managed ? MTLResourceStorageModeManaged : MTLResourceStorageModeShared
++            deallocator:^(void *pointer, NSUInteger size) {
++                assert(pointer == bytes && size == length); callbacks++;
++            }];
++        assert(buffer); buffer = nil;
++    }
++    assert(callbacks == 1);
++    assert(mach_vm_deallocate(mach_task_self(), address, length) == KERN_SUCCESS);
++}
++static void failed_ownership(void) {
++    reset(); NVMTLDevice *d = [NVMTLDevice new]; __block int callbacks = 0;
++    void (^release)(void *, NSUInteger) = ^(void *p, NSUInteger n) { callbacks++; };
++    failCreate = 1;
++    assert(![d newBufferWithBytesNoCopy:(void *)1 length:4096 options:0 deallocator:release]);
++    assert(callbacks == 0); failCreate = 0;
++    assert(![d newBufferWithBytesNoCopy:(void *)1 length:4096 options:0 deallocator:release]);
++    assert(callbacks == 0);
++    assert(![d newBufferWithBytesNoCopy:(void *)1 length:0 options:0 deallocator:release]);
++    assert(callbacks == 0);
++    @autoreleasepool {
++        id buffer = [d newBufferWithBytesNoCopy:NULL length:4096 options:0
++            deallocator:^(void *p, NSUInteger n) { assert(!p && n == 4096); callbacks++; }];
++        assert(buffer); buffer = nil;
++    }
++    assert(callbacks == 1);
++}
++static void recycled_texture(void) {
++    reset(); assert(!nvmtl_buf_cpu(nil));
++    mach_vm_address_t address = 0;
++    size_t length = vm_page_size;
++    assert(mach_vm_allocate(mach_task_self(), &address, length, VM_FLAGS_ANYWHERE) == KERN_SUCCESS);
++    memset((void *)address, 0x31, length);
++    @autoreleasepool {
++        NVMTLDevice *d = [NVMTLDevice new];
++        NVMTLBuffer *buffer = [d newBufferWithBytesNoCopy:(void *)address length:length options:0 deallocator:nil];
++        assert(buffer && buffer->_hostPtr);
++        NVMTLTexture *texture = [NVMTLTexture new]; texture->_backBuf = buffer;
++        texture->_backBPR = 32; texture->_i = (nvk_image){8, 4, 4};
++        uint64_t before = nvmtl_buftex_hash(texture, nvmtl_buftex_bytes(texture));
++        assert(mach_vm_deallocate(mach_task_self(), address, length) == KERN_SUCCESS);
++        mach_vm_address_t replacement = address;
++        assert(mach_vm_allocate(mach_task_self(), &replacement, length, VM_FLAGS_FIXED) == KERN_SUCCESS);
++        memset((void *)replacement, 0x17, length);
++        assert(nvmtl_buftex_hash(texture, nvmtl_buftex_bytes(texture)) == before);
++        memset(nvmtl_buf_cpu(buffer), 0x5a, length);
++        for (size_t i = 0; i < length; i++) assert(((uint8_t *)replacement)[i] == 0x17);
++        texture = nil; buffer = nil;
++        assert(mach_vm_deallocate(mach_task_self(), replacement, length) == KERN_SUCCESS);
++    }
++}
++static void convolution_failures(void) {
++    NVMTLDevice *device = [NVMTLDevice new]; id<MTLBuffer> result = nil;
++    for (int fail = 0; fail <= NVC_NVAR; fail++) {
++        reset(); failAt = fail;
++        assert(!nvmtl_nvconv_buffers((id)device, 1024, &result) && !result);
++    }
++    reset(); noMapAt = 0;
++    assert(!nvmtl_nvconv_buffers((id)device, 1024, &result) && !result);
++    for (int shortBuffer = 0; shortBuffer <= NVC_NVAR; shortBuffer++) {
++        reset(); shortAt = shortBuffer;
++        assert(!nvmtl_nvconv_buffers((id)device, 1024, &result) && !result);
++    }
++    reset();
++    assert(!nvmtl_nvconv_buffers(nil, 1024, &result));
++    assert(!nvmtl_nvconv_buffers((id)device, 0, &result));
++    assert(!nvmtl_nvconv_buffers((id)device, 1024, NULL));
++    NSArray *scratch = nvmtl_nvconv_buffers((id)device, 1024, &result);
++    assert(scratch.count == NVC_NVAR && result && result.length == 80);
++    for (size_t i = 0; i < result.length; i++) assert(((uint8_t *)result.contents)[i] == 0);
++}
++int main(void) { @autoreleasepool {
++    ownership(0, NO); ownership(1, NO); ownership(1, YES);
++    failed_ownership(); recycled_texture(); convolution_failures();
++    puts("NoCopy ownership, recycled texture backing, and allocation failure cases passed");
++    puts("pointer and allocation failure cases passed");
++    return 0;
++} }
+--- /dev/null
++++ b/tests/test_host_alias.cpp
+@@ -0,0 +1,51 @@
++#include <cassert>
++#include <cstring>
++#include <cstdint>
++#include "nmplugin/nvmtl_host_alias.h"
++
++int main() {
++    const mach_vm_size_t page = vm_page_size, span = page * 3;
++    mach_vm_address_t original = 0;
++    assert(mach_vm_allocate(mach_task_self(), &original, span, VM_FLAGS_ANYWHERE) == KERN_SUCCESS);
++    auto *source = reinterpret_cast<uint8_t *>(original);
++    std::memset(source, 0x31, span);
++    nvmtl_host_alias alias{};
++    assert(nvmtl_host_alias_create(source + 64, page + 512, &alias));
++    auto *mapped = static_cast<uint8_t *>(nvmtl_host_alias_data(&alias));
++    assert(mapped != source + 64 && mapped[0] == 0x31);
++    mapped[9] = 0x52; assert(source[73] == 0x52);
++    source[74] = 0x61; assert(mapped[10] == 0x61);
++    const auto aliasAddress = alias.base;
++    assert(!nvmtl_host_alias_create(source, page, &alias)); // cannot leak an existing alias
++    assert(mach_vm_deallocate(mach_task_self(), original, span) == KERN_SUCCESS);
++    assert(mapped[9] == 0x52 && mapped[10] == 0x61);
++    mach_vm_address_t replacement = original;
++    assert(mach_vm_allocate(mach_task_self(), &replacement, span, VM_FLAGS_FIXED) == KERN_SUCCESS);
++    assert(replacement == original);
++    std::memset(reinterpret_cast<void *>(replacement), 0x77, span);
++    std::memset(mapped, 0x5a, page + 512);
++    for (size_t i = 0; i < span; i++) assert(reinterpret_cast<uint8_t *>(replacement)[i] == 0x77);
++    nvmtl_host_alias_release(&alias);
++    assert(!alias.base && !alias.span && !nvmtl_host_alias_data(&alias));
++    nvmtl_host_alias_release(&alias);
++    uint8_t byte = 0; mach_vm_size_t copied = 0;
++    assert(mach_vm_read_overwrite(mach_task_self(), aliasAddress, 1,
++        reinterpret_cast<mach_vm_address_t>(&byte), &copied) != KERN_SUCCESS);
++    assert(mach_vm_deallocate(mach_task_self(), replacement, span) == KERN_SUCCESS);
++    assert(!nvmtl_host_alias_create(nullptr, page, &alias));
++    assert(!nvmtl_host_alias_create(reinterpret_cast<void *>(1), 0, &alias));
++    assert(!nvmtl_host_alias_create(reinterpret_cast<void *>(UINTPTR_MAX - 8), 64, &alias));
++    assert(!nvmtl_host_alias_create(reinterpret_cast<void *>(original), page, &alias));
++
++    original = 0;
++    assert(mach_vm_allocate(mach_task_self(), &original, page, VM_FLAGS_ANYWHERE) == KERN_SUCCESS);
++    assert(mach_vm_protect(mach_task_self(), original, page, FALSE, VM_PROT_READ) == KERN_SUCCESS);
++    assert(nvmtl_host_alias_create(reinterpret_cast<void *>(original), page, &alias));
++    mapped = static_cast<uint8_t *>(nvmtl_host_alias_data(&alias)); mapped[0] = 0x41;
++    assert(*reinterpret_cast<uint8_t *>(original) == 0x41);
++    nvmtl_host_alias_release(&alias);
++    assert(mach_vm_protect(mach_task_self(), original, page, TRUE, VM_PROT_READ) == KERN_SUCCESS);
++    assert(!nvmtl_host_alias_create(reinterpret_cast<void *>(original), page, &alias));
++    assert(!alias.base && !alias.span);
++    assert(mach_vm_deallocate(mach_task_self(), original, page) == KERN_SUCCESS);
++}
+--- /dev/null
++++ b/tests/test_plugin_pointer_lifetime.py
+@@ -0,0 +1,55 @@
++"""Run production pointer/ownership code with fake allocations and no GPU access."""
++from pathlib import Path
++import subprocess
++import tempfile
++import unittest
++
++ROOT = Path(__file__).resolve().parents[1]
++
++
++def body(source, start):
++    first = source.index(start)
++    opening = source.index('{', first)
++    depth = 1
++    end = opening + 1
++    while depth:
++        depth += (source[end] == '{') - (source[end] == '}')
++        end += 1
++    return source[first:end]
++
++
++class PluginPointerLifetime(unittest.TestCase):
++    def test_production_paths_with_allocator_failures(self):
++        objects = (ROOT / 'src/nmplugin/NVMTLObjects.m').read_text()
++        header = (ROOT / 'src/nmplugin/NVMTLObjects.h').read_text()
++        contract = (ROOT / 'src/nmplugin/NVMTLDevice_contract.m').read_text()
++        snippets = {
++            'CONSTRUCTOR': body(contract, '- (id)newBufferWithBytesNoCopy:'),
++            'DEALLOC': body(objects[objects.index('@implementation NVMTLBuffer'):], '- (void)dealloc'),
++            'SETTLE': body(header, 'static inline void nvmtl_buf_settle('),
++            'CPU': body(header, 'static inline void *nvmtl_buf_cpu('),
++            'TEXTURE': body(objects, 'static const uint8_t *nvmtl_buftex_bytes('),
++            'HASH': body(objects, 'static uint64_t nvmtl_buftex_hash('),
++            'CONV': body(objects, 'static NSArray<id<MTLBuffer>> *nvmtl_nvconv_buffers('),
++        }
++        source = (ROOT / 'tests/plugin_pointer_probe.m.in').read_text()
++        for key, value in snippets.items():
++            source = source.replace('/* PRODUCTION_' + key + ' */', value)
++        with tempfile.TemporaryDirectory() as directory:
++            path = Path(directory)
++            (path / 'probe.m').write_text(source)
++            compiled = subprocess.run(['xcrun', 'clang', '-fobjc-arc', '-O1', '-g',
++                            '-fsanitize=address,undefined', '-fno-sanitize-recover=all',
++                            '-I' + str(ROOT / 'src'), str(path / 'probe.m'),
++                            '-o', str(path / 'probe'), '-framework', 'Foundation',
++                            '-framework', 'Metal'], capture_output=True, text=True)
++            self.assertEqual(compiled.returncode, 0, compiled.stdout + compiled.stderr)
++            result = subprocess.run([str(path / 'probe')], capture_output=True,
++                                    text=True, timeout=20)
++            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
++            self.assertIn('pointer and allocation failure cases passed', result.stdout)
++            print(result.stdout.strip())
++
++
++if __name__ == '__main__':
++    unittest.main()

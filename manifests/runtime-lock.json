@@ -1,0 +1,60 @@
+{
+  "snapshot": "2026-12-01",
+  "macOS": "26.7.3",
+  "build": "25G342",
+  "kernel_build": 48,
+  "kernel_uuid": "2C66EF1B-CD6C-31DC-9307-478FC067A122",
+  "upstream": {
+    "url": "https://github.com/luuumi-dev/nullarc/releases/download/v0.4.0-alpha/nullarc-0.4.0-alpha.zip",
+    "sha256": "dcfeaa04917719683487b24259933b6ea84513a840cc862a68cd91205af47bbb",
+    "tag": "v0.4.0-alpha",
+    "source_commit": "e1bbe9d0bd872786c25cec5cfe0c41432ed5e4c7"
+  },
+  "overlay": [
+    {
+      "path": "PhxGPU/NVMTLDriver.bundle/Contents/MacOS/NVMTLDriver",
+      "sha256": "64e4e0560c1424532b852a65777274a9eda2335e9c38f8f9407b0417b97576ce",
+      "size": 1576272
+    },
+    {
+      "path": "gpu/bringup5.sh",
+      "sha256": "1c698a2553c2764770fee6d1d73e9c72e19c39960aafb38e5cd1bf91080a82a4",
+      "size": 2993
+    },
+    {
+      "path": "gpu/display-layout-guard.py",
+      "sha256": "a63e9ca3e9cb8d2bf0347de1c0ad731e00ef80e9ef92924d753ab53426715f0e",
+      "size": 4795
+    },
+    {
+      "path": "gpu/full.sh",
+      "sha256": "8074d596ec50cd8397aad3409278a8a03e1021a4326cc389ecfc35ec0d077135",
+      "size": 1673
+    },
+    {
+      "path": "gpu/kinst.sh",
+      "sha256": "714240464928ff6d37cc516dd4c3ef89012b6bd79fe26bdd02bc5f20c2dab81e",
+      "size": 1883
+    },
+    {
+      "path": "gpu/local.phxboot.plist",
+      "sha256": "80f67b4e715100a879861911c7ff67c4a8e1fabaa496ec854619e695c6a60123",
+      "size": 414
+    },
+    {
+      "path": "gpu/phxboot.sh",
+      "sha256": "16808018def3e6314b5e0cc5d448fd0a56bfd32a36dbe676de8f53e147a8e547",
+      "size": 8341
+    },
+    {
+      "path": "gpu/phxctl/mesboot",
+      "sha256": "7699cca8dab136552a8c0676cf10ff26eb7cf74e88043ca931b40229674e29ee",
+      "size": 75504
+    },
+    {
+      "path": "gpu/phxctl/phxctl",
+      "sha256": "c7e37670199191342be42ae5045c2d0fc510b56339467bec978f3564f4064ac9",
+      "size": 37504
+    }
+  ]
+}

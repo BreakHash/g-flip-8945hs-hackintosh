@@ -1,0 +1,15 @@
+# Generated artifacts can contain your SMBIOS identity. Never commit them.
+/build/
+/dist/
+/.cache/
+/private/
+*.zip
+*.dmg
+*.img
+*.kc
+*.log
+*.ips
+*.spin
+.DS_Store
+__pycache__/
+*.pyc

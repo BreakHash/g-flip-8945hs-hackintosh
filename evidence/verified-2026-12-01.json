@@ -1,0 +1,91 @@
+{
+  "snapshot": "2026-12-01",
+  "timezone": "Asia/Shanghai",
+  "hardware": {
+    "manufacturer": "TianBei",
+    "model": "G-FLIP",
+    "BIOS": "1.01 (2025-09-02)",
+    "cpu": "AMD Ryzen 9 PRO 8945HS",
+    "gpu": "AMD Radeon 780M",
+    "gpuPCI": "1002:1900",
+    "cores": 8,
+    "threads": 16,
+    "memory": "Samsung DDR5-5600 16GB",
+    "systemDisk": "Lexar SSD NM620 1TB",
+    "secondaryDisk": "ZHITAI TiPlus7100 2TB",
+    "wifi": "Intel AX200 (8086:2723)",
+    "monitor": "Redmi 27 NU / RMMNT27NU",
+    "connection": "USB-C to USB-C"
+  },
+  "system": {
+    "macOS": "26.7.3",
+    "build": "25G342",
+    "OpenCore": "DBG-109-2026-10-21",
+    "SMBIOS": "MacBookPro16,1"
+  },
+  "display": {
+    "pixels": [
+      3840,
+      2160
+    ],
+    "logical": [
+      1920,
+      1080
+    ],
+    "refreshHz": 60,
+    "hidpiScale": 2,
+    "framebuffer": "PhxAMDFB",
+    "accelerator": "NMXAccel",
+    "metalReported": "Metal 3",
+    "metalConformanceFullyVerified": false
+  },
+  "kernel": {
+    "build": 48,
+    "ABI": "1.12",
+    "uuid": "2C66EF1B-CD6C-31DC-9307-478FC067A122",
+    "sha256": "d09e4a9f0dc4ac8f1b3f79e50131bfd67642d91fb36b54de41b51ed6e8f085f0"
+  },
+  "checks": {
+    "postRebootVerifiedAt": "2026-12-01T22:38:29+08:00",
+    "kernelLoaded": true,
+    "pairedBootstrapToolsMatch": true,
+    "desktopAccelerationActive": true,
+    "iStatDenyActive": true,
+    "newRelatedCrashesInCheck": 0,
+    "gpuHangKillsInCheck": 0,
+    "full4KClear": {
+      "checkedAt": "2026-12-01T22:39:34+08:00",
+      "wrongPixels": 0,
+      "totalPixels": 8294400,
+      "usesSystemDefaultPlugin": true
+    }
+  },
+  "network": {
+    "driver": "ForbiddenItlwm 0.7.0-alpha.4 (bundle 0.7.0)",
+    "locationRepairPersistedAcrossReboots": true,
+    "fiveGHzVerified": true,
+    "AirDropVerified": false
+  },
+  "audio": {
+    "bluetoothSpeaker": "EDIFIER R19BT",
+    "bluetoothPlaybackConfirmedByOwner": true,
+    "usbDistortionResolved": false,
+    "onboardAnalogAndMicrophoneVerified": false
+  },
+  "limits": {
+    "sleepWakeFixed": false,
+    "automaticSystemSleepDisabled": true,
+    "automaticDisplaySleepDisabled": true,
+    "H264HardwareDecodeVerified": false,
+    "HEVCHardwareDecodeVerified": false,
+    "AV1HardwareDecodeVerified": false,
+    "HDMI4KVerified": false,
+    "DisplayPortPrebootVerified": false,
+    "multiMonitorVerified": false,
+    "completeUSBMapVerified": false,
+    "wiredEthernetVerified": false,
+    "fastDragGhostingFixed": false,
+    "longTermStabilityVerified": false,
+    "cleanReinstallTested": false
+  }
+}

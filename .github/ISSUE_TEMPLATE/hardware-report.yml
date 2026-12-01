@@ -1,0 +1,28 @@
+name: 硬件适配或问题反馈
+description: 说明真实硬件、系统 build 和复现步骤；请先脱敏
+body:
+  - type: markdown
+    attributes:
+      value: 不要上传私人离线包、完整 EFI、序列号、MLB、UUID、ROM、MAC、SSID、密码或未脱敏日志。
+  - type: textarea
+    id: hardware
+    attributes:
+      label: 主板、BIOS、CPU、GPU PCI ID、网卡和显示连接
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: macOS 版本与 build、使用的仓库 release
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: 操作步骤、预期结果、实际结果与已经做过的改动
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: 已脱敏的必要日志片段和回退结果

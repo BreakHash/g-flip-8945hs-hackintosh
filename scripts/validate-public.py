@@ -10,7 +10,7 @@ import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-DIRECTORIES = {".github", "EFI", "docs", "evidence", "licenses", "manifests", "patches", "runtime-overlay", "scripts", "sources"}
+DIRECTORIES = {".github", "EFI", "docs", "evidence", "licenses", "manifests", "patches", "runtime-overlay", "scripts", "sources", "snapshots", "optional"}
 FILES = {"README.md", "LICENSE", "THIRD_PARTY_NOTICES.md", ".gitignore"}
 IGNORED = {".git", "build", "dist", ".cache", "__pycache__", ".DS_Store"}
 PUBLIC_MANIFEST = ROOT / "manifests/public-files.json"
@@ -78,15 +78,28 @@ def main():
         assert not path.is_symlink(), "Unexpected symlink in publication"
         assert path.stat().st_size < 100 * 1024 * 1024, "File exceeds normal GitHub file limit"
         assert path.suffix not in {".kc", ".ips", ".spin", ".dmg", ".img"}, "Forbidden runtime/private artifact"
-    efi = json.loads((ROOT / "manifests/efi-files.json").read_text())
     supplied = 0
-    for record in efi["files"]:
-        path = ROOT / "EFI" / record["path"]
-        if record["supplied_by_user"]:
-            assert not path.exists(), "User-supplied file unexpectedly entered public package"
-            supplied += 1
-        else:
-            assert sha(path.read_bytes()) == record["sha256"], "EFI hash mismatch: " + record["path"]
+    for manifest_path in sorted((ROOT / "manifests").glob("efi-files*.json")):
+        efi = json.loads(manifest_path.read_text())
+        base = ROOT / efi.get("base", "EFI")
+        current = plistlib.loads((base / "OC/config.plist").read_bytes())["PlatformInfo"]["Generic"]
+        assert current["SystemSerialNumber"] == current["MLB"] == current["SystemUUID"] == ""
+        assert current["ROM"] == bytes(6)
+        for record in efi["files"]:
+            path = base / record["path"]
+            if record["supplied_by_user"]:
+                assert not path.exists(), "User-supplied file unexpectedly entered public package"
+                supplied += 1
+            else:
+                assert sha(path.read_bytes()) == record["sha256"], "EFI hash mismatch: " + record["path"]
+    current_snapshot = json.loads((ROOT / "manifests/snapshot-2026-12-05.json").read_text())
+    for record in current_snapshot["files"]:
+        assert sha((ROOT / "snapshots/2026-12-05" / record["path"]).read_bytes()) == record["sha256"]
+    assert not current_snapshot["automaticInstallationAllowed"]
+    source_snapshot = json.loads((ROOT / "manifests/source-2026-12-05.json").read_text())
+    for record in source_snapshot["files"]:
+        assert sha((ROOT / record["path"]).read_bytes()) == record["sha256"], "Current source input changed"
+        assert record["matchedFinalBuildInput"], "Source input was not matched to the installed build"
     lock = json.loads((ROOT / "manifests/runtime-lock.json").read_text())
     for record in lock["overlay"]:
         assert sha((ROOT / "runtime-overlay" / record["path"]).read_bytes()) == record["sha256"], "Overlay changed"
@@ -96,7 +109,9 @@ def main():
         data = path.read_bytes()
         assert not any(re.search(pattern, data) for pattern in patterns), "Credential pattern in " + str(path.relative_to(ROOT))
         assert not any(needle in data for needle in needles), "Private machine identifier in " + str(path.relative_to(ROOT))
-    for document in [ROOT / "README.md", ROOT / "THIRD_PARTY_NOTICES.md", *sorted((ROOT / "docs").glob("*.md"))]:
+    documents = [ROOT / "README.md", ROOT / "THIRD_PARTY_NOTICES.md", *sorted((ROOT / "docs").glob("*.md")),
+                 *sorted((ROOT / "snapshots").rglob("*.md")), *sorted((ROOT / "optional").rglob("*.md"))]
+    for document in documents:
         for target in re.findall(r"\[[^\]]*\]\(([^)]+)\)", document.read_text()):
             if re.match(r"[a-z]+://", target) or target.startswith("#"):
                 continue
@@ -104,7 +119,8 @@ def main():
             assert (document.parent / target).exists(), f"Broken local link in {document.name}: {target}"
     records = [{"path": str(path.relative_to(ROOT)), "sha256": sha(path.read_bytes()), "size": path.stat().st_size}
                for path in files if path != PUBLIC_MANIFEST]
-    snapshot = {"snapshot": "2026-12-01", "files": records}
+    date = json.loads((ROOT / "manifests/publication.json").read_text())["updated"]
+    snapshot = {"snapshot": date, "files": records}
     if args.write_manifest:
         PUBLIC_MANIFEST.write_text(json.dumps(snapshot, ensure_ascii=False, indent=2) + "\n")
     else:
@@ -117,7 +133,7 @@ def main():
             for name, path in expected.items():
                 assert sha(archive.read(name)) == sha(path.read_bytes()), "ZIP hash mismatch: " + name
     print(f"PASS: {len(list(public_files()))} public files; plists, hashes, privacy scan and document links checked.")
-    print(f"Expected user-supplied EFI files: {supplied} (three components). No disk/GPU/system changes performed.")
+    print(f"Expected user-supplied EFI files across both snapshots: {supplied} (same three components per snapshot). No disk/GPU/system changes performed.")
 
 
 if __name__ == "__main__":

@@ -1,0 +1,33 @@
+{
+  "status": "postboot_startup_verified",
+  "sourceRegressionPassed": true,
+  "fullBuildPassed": true,
+  "signatureVerificationPassed": true,
+  "bootAdmissionTestsPassed": true,
+  "transactionTestsPassed": true,
+  "testsSummary": {
+    "GPUVMScenarios": 16,
+    "GPUVMChecks": 8903,
+    "SurfaceOwnerChecks": 242,
+    "NativeSequenceChecks": 111,
+    "NativeAllocationScenarios": 22,
+    "EmergencyVRAMChecks": 217,
+    "ImageLifetimeChecks": 175,
+    "BootAdmissionChecks": 341,
+    "TransactionScenarios": 27,
+    "TransactionChecks": 322
+  },
+  "permanentEnableEligible": false,
+  "actualHistoricalCrashBranchUniquelyEstablished": false,
+  "remainingLimits": [
+    "Failure-time native counts were not logged; page-table historical exhaustion is source-reproduced, not uniquely proven for both historical crashes.",
+    "Active page-table limits and native allocation caps remain finite and unchanged.",
+    "CPU metadata regressions do not validate real GC/MMHUB TLB latency or sustained video correctness.",
+    "The next boot is a single trial; no timer automatically enables acceleration permanently."
+  ],
+  "newCandidatesLoaded": true,
+  "startupVerificationPassed": true,
+  "snapshot": "2026-12-05",
+  "sourceBuildInputsMatchedDuringArchiving": 49,
+  "GPUWorkloadExecutedDuringArchiving": false
+}

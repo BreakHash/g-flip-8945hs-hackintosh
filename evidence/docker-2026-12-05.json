@@ -1,0 +1,56 @@
+{
+  "verifiedDesktop": "4.97.0",
+  "desktopBuild": "244584",
+  "engine": "29.9.2",
+  "backend": "HyperKit",
+  "RyzenHV": "0.7.8",
+  "SVMUsableCPUs": 16,
+  "officialDockerAppModified": false,
+  "Dec2HelloWorldVerified": true,
+  "automaticUpdateSettings": {
+    "DisableUpdate": true,
+    "AutoDownloadUpdates": false
+  },
+  "pidGuardCases": [
+    "live HyperKit preserved",
+    "stale PID removed",
+    "reused non-HyperKit PID handled",
+    "symlink ignored",
+    "malformed record retained",
+    "new file creation watched"
+  ],
+  "restarts": [
+    {
+      "test": 1,
+      "kind": "restart",
+      "seconds": 8.2,
+      "engine_version": "29.9.2",
+      "hello_world_passed": true,
+      "active_pid_preserved": true,
+      "updates_disabled": true,
+      "desktop_version": "4.97.0"
+    },
+    {
+      "test": 2,
+      "kind": "quit-and-reopen",
+      "seconds": 16.3,
+      "engine_version": "29.9.2",
+      "hello_world_passed": true,
+      "active_pid_preserved": true,
+      "updates_disabled": true,
+      "desktop_version": "4.97.0"
+    },
+    {
+      "test": 3,
+      "kind": "restart",
+      "seconds": 9.1,
+      "engine_version": "29.9.2",
+      "hello_world_passed": true,
+      "active_pid_preserved": true,
+      "updates_disabled": true,
+      "desktop_version": "4.97.0"
+    }
+  ],
+  "longTermStabilityVerified": false,
+  "testsRerunDuringArchiving": false
+}

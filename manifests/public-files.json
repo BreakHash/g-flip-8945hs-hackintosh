@@ -1,5 +1,5 @@
 {
-  "snapshot": "2026-12-01",
+  "snapshot": "2026-12-05",
   "files": [
     {
       "path": ".github/ISSUE_TEMPLATE/config.yml",
@@ -13,8 +13,8 @@
     },
     {
       "path": ".github/workflows/validate.yml",
-      "sha256": "eea6d2b93a25d9118c9b5c5eb87e28e9ee9afcc51a2efbf3d113502713a5b745",
-      "size": 509
+      "sha256": "c103062bf80472735082319f17fdeabf9acc6c55086f5e848fc308115cf4976b",
+      "size": 571
     },
     {
       "path": ".gitignore",
@@ -668,43 +668,53 @@
     },
     {
       "path": "README.md",
-      "sha256": "7245764ebbff7665ac39aab21256c924c0095ad88aaa8ef5528030f1b9ce922a",
-      "size": 6151
+      "sha256": "7031be6a8c08b1800ed9bfd492251ed1ec330b78da4ae6a6c8dcca694a41ae02",
+      "size": 5294
     },
     {
       "path": "THIRD_PARTY_NOTICES.md",
-      "sha256": "4c192b5a1be4e0659b786f1c0b5ba8d8d42c621c62113a0c68d40f60386af86f",
-      "size": 3036
+      "sha256": "5d3fcf6677fd4803f2864154fb1ca9b8a4dc10ba6b4399b281460598d0a7c205",
+      "size": 3565
+    },
+    {
+      "path": "docs/BOOT-MENU.md",
+      "sha256": "1025f99bdb7a0e2d72fd6c7ac415141e9c671f20a154357f215fe53a31aec5f9",
+      "size": 1363
     },
     {
       "path": "docs/BUILD.md",
-      "sha256": "6ec48dd5eb46de4b884d50ab7a7c70c4a2c4e63be904fa44e47f791099537052",
-      "size": 3474
+      "sha256": "babb9f22800acecb365ff54dcad61f971de25a3d6e3f8f34e0757ad5790057e6",
+      "size": 3709
     },
     {
       "path": "docs/COMPONENTS.md",
-      "sha256": "eaff77963d0ae7283a913154581b90570ac45453026357ae6fdd136e53d98d1c",
-      "size": 5945
+      "sha256": "63a9ae936c0c1fad9c2e2e9a961d7758e9b32e1c6de48625642a19e54a61b15a",
+      "size": 6180
+    },
+    {
+      "path": "docs/DOCKER-RYZENHV.md",
+      "sha256": "123f533801125d2308c5d475963050f5b59f1f0e778115715a44b180c99a7700",
+      "size": 4403
     },
     {
       "path": "docs/FIXES.md",
-      "sha256": "634c960d5f90169ca232fe5f45d03205c157073fb0d9dfda70f51e3136562ef1",
-      "size": 5363
+      "sha256": "3e90263c138c7423512033f751060577169daedbd89de84097d36624a3b2d4a8",
+      "size": 5598
     },
     {
       "path": "docs/HARDWARE.md",
-      "sha256": "cdafd0fe7bc709051d26a6a5dd97f9c13c5e0bc46180c2a759463787d1736980",
-      "size": 3023
+      "sha256": "704a8e435fe3e7cdacd1e3dba4216bcc2f7519ea84ff075dfe762013d8190750",
+      "size": 3247
     },
     {
       "path": "docs/INSTALL.md",
-      "sha256": "fa052712a9e58ff15df119457f22a0a5ab2d415c1a98bcf22322417cc2528579",
-      "size": 9088
+      "sha256": "5fc32379a4feb2d561eaf44f0d2acc082a6649d1e479cfccffe880456d661cc6",
+      "size": 9323
     },
     {
       "path": "docs/REINSTALL.md",
-      "sha256": "e191435ead8c68f828b3cc29c2c5a5fc88d96dc248d22d37f6fac213a089930e",
-      "size": 3238
+      "sha256": "c6b5c67496fb388aab8e1d1c30979c75de712f53e2ee7ec822a220ae98149d59",
+      "size": 3666
     },
     {
       "path": "docs/RELEASE-20261201.md",
@@ -712,14 +722,44 @@
       "size": 1535
     },
     {
+      "path": "docs/RELEASE-20261205.md",
+      "sha256": "39220b26caff8f8c1b9e1573ee2648b5820b82726a07d5a88ab2010b49b4b1ca",
+      "size": 1638
+    },
+    {
       "path": "docs/TROUBLESHOOTING.md",
-      "sha256": "3ff53c746f50adda1bac3316f08a5869c83b3d848b8cd16e681370a8c99e6b4e",
-      "size": 4290
+      "sha256": "fc32603dfc91c609da8fc348aef39cbdfee512f91ef2e9937100a6c5cabfc04f",
+      "size": 4525
+    },
+    {
+      "path": "docs/UPDATE-20261205.md",
+      "sha256": "39b38d6c6db0abc7a306dcb6cf63a90dd5535168623c506974db0725105503b0",
+      "size": 5456
+    },
+    {
+      "path": "evidence/docker-2026-12-05.json",
+      "sha256": "a191f5514c1c45ea7f7f60c3413c590df4bcaa8b2b6cc0895f90d62f57f3bf8e",
+      "size": 1377
+    },
+    {
+      "path": "evidence/graphics-offline-2026-12-05.json",
+      "sha256": "f36ac84328d9d3bf6e51d4c0b5c2fc553c966c04468f8b2ca6a55154e0e283bf",
+      "size": 1308
+    },
+    {
+      "path": "evidence/graphics-postboot-2026-12-05.json",
+      "sha256": "3794b111f61f27ea4cbf7c886c73d78a274cd36cf82c4c1589b149288817226b",
+      "size": 1727
     },
     {
       "path": "evidence/verified-2026-12-01.json",
       "sha256": "d4662f5bc9aaa9106ba0e15e149c3b643f8725276b5aaeec227d474044254fc5",
       "size": 2519
+    },
+    {
+      "path": "evidence/video-2026-12-02.json",
+      "sha256": "8354cc95d28d79a9f9edeadd10c1fe1e058aa7164f0f3afab93f39622cbe052a",
+      "size": 1125
     },
     {
       "path": "licenses/Apache-2.0.txt",
@@ -767,6 +807,46 @@
       "size": 4647
     },
     {
+      "path": "licenses/RyzenHV-QEMU-GPL-2.0.txt",
+      "sha256": "dd3ce02338c3a48abb6ba59b48809f7108a8bd242cb0cc8be90daafa30707c28",
+      "size": 17880
+    },
+    {
+      "path": "licenses/RyzenHV-RyzenHV-LICENSE",
+      "sha256": "3534e5fb6efd1e756422eb3b1ae52c55f8d84d76f29c57939a2dbfd534f1f073",
+      "size": 1070
+    },
+    {
+      "path": "licenses/RyzenHV-SOURCES.txt",
+      "sha256": "012927e8d054a0bfa9e39c0b6a084fa1df2288ccbc997cffffd12f4acdf5d5cc",
+      "size": 1041
+    },
+    {
+      "path": "licenses/RyzenHV-glib-LGPL-2.1.txt",
+      "sha256": "fa6f36630bb1e0c571d34b2bbdf188d08495c9dbf58f28cac112f303fc1f58fb",
+      "size": 25967
+    },
+    {
+      "path": "licenses/RyzenHV-libffi-MIT.txt",
+      "sha256": "0f4d7a0bfb83c37465d42dc305f124189196cc0cc2cc8d6f8461103682aebbc5",
+      "size": 1132
+    },
+    {
+      "path": "licenses/RyzenHV-libslirp-BSD.txt",
+      "sha256": "b28aecf4796a6a22054167f0a976de13d9db335669d37afd2dc7ea4c335e1e13",
+      "size": 2960
+    },
+    {
+      "path": "licenses/RyzenHV-pixman-MIT.txt",
+      "sha256": "fac9270f0987b96ff4533fca3548c633e02083cbba4a0172a3b149b2e4019793",
+      "size": 2087
+    },
+    {
+      "path": "licenses/RyzenHV-proxy-libintl.txt",
+      "sha256": "d245807f90032872d1438d741ed21e2490e1175dc8aa3afa5ddb6c8e529b58e5",
+      "size": 25292
+    },
+    {
       "path": "licenses/acidanthera--BrcmPatchRAM-LICENSE.txt",
       "sha256": "a45d0bb572ed792ed34627a72621834b3ba92aab6e2cc4e04301dee7a728d753",
       "size": 18027
@@ -807,9 +887,19 @@
       "size": 18092
     },
     {
+      "path": "manifests/efi-files-2026-12-05.json",
+      "sha256": "5eca9d05eedc82ea114eff0dc25de004e7ddb4bcdf5d3d7c8938d4efb12212b3",
+      "size": 28466
+    },
+    {
       "path": "manifests/efi-files.json",
       "sha256": "3e94202ee39fe2c43c1db03c076c89991eebd1bf79032209d1dd6928530f67af",
       "size": 27917
+    },
+    {
+      "path": "manifests/publication.json",
+      "sha256": "a718b6359573aa782c5bb45532ca3cead6d66fbb13cc572a1d368ebce2a9e2fb",
+      "size": 147
     },
     {
       "path": "manifests/runtime-lock.json",
@@ -817,9 +907,44 @@
       "size": 1871
     },
     {
+      "path": "manifests/snapshot-2026-12-05.json",
+      "sha256": "135aed78cb94d25decac02f6d5dc654e71be0bb11c3e7b022ffa185eadbc53f7",
+      "size": 25225
+    },
+    {
+      "path": "manifests/source-2026-12-05.json",
+      "sha256": "b6b27d55d91b8647353dc292da85bafd7fea7274f78162f1a4c8213fee4a749f",
+      "size": 10362
+    },
+    {
       "path": "manifests/upstream-licenses.json",
       "sha256": "049bf437ded9fa3584bfee75d34082ffca7c4c09606f9d8c97ed381eee3d7698",
       "size": 2309
+    },
+    {
+      "path": "optional/docker-restart/README.md",
+      "sha256": "97a6c7251fb16e320baca0102823878fe7164a6db566004399d4d319ac5d57ef",
+      "size": 439
+    },
+    {
+      "path": "optional/docker-restart/hyperkit-pid-guard.c",
+      "sha256": "5175ac444f2a8a440016a5d0bfd05cb027b3fbec9fb18093c1a737cd97cccdde",
+      "size": 7304
+    },
+    {
+      "path": "optional/docker-restart/prepare-agent.py",
+      "sha256": "340d1fbfe7d30d25d7a68231e4636c23b459032719bcd64e1ea0c6eac671cfef",
+      "size": 1611
+    },
+    {
+      "path": "patches/20261205-resource-owner.patch",
+      "sha256": "4c1c55bbde409f0c964deb222b8aee72ebe4651de87886677647d0475123d200",
+      "size": 10601
+    },
+    {
+      "path": "patches/20261205-resource-repair.patch",
+      "sha256": "60d2c05e7cfc83e8f21296eb1bd694573608dacdc397f699e15e83962553da3f",
+      "size": 18527
     },
     {
       "path": "patches/kernel48-layout.patch",
@@ -877,19 +1002,24 @@
       "size": 37504
     },
     {
+      "path": "scripts/check-baseline-kernel.py",
+      "sha256": "9d99a0d64bb6eb2e8a8b0a4ce62261f8f3e8296625f29f80d779303fdc3457a4",
+      "size": 1180
+    },
+    {
       "path": "scripts/desktop-gpu.sh",
-      "sha256": "99413c0fb4c7945b85ea60cc0b429bd81b8c1759ab1349147043413aed03fd08",
-      "size": 1812
+      "sha256": "3a2a2f1f43e0374bf59b1190135be9abc60184da120642da0ebc0f34c49dbd41",
+      "size": 2397
     },
     {
       "path": "scripts/install-runtime.sh",
-      "sha256": "734affda3f46460296561c8e11234f59fdc51899b4e2536d2052af11beab6cc0",
-      "size": 2949
+      "sha256": "83397cb5d447f673f1ffa56accda1ff0086c986a75609b94c2f125d1300ba490",
+      "size": 3005
     },
     {
       "path": "scripts/prepare-efi.py",
-      "sha256": "9e01ebec3d8982b0cb87251dc08ae0b0d972d657dc0c02e32f678b06870ea87f",
-      "size": 4402
+      "sha256": "42bf6e86adb4c925670e4ed06fd086f3143e56a1ec138faaa31f6703a5a2c25c",
+      "size": 4943
     },
     {
       "path": "scripts/prepare-runtime.py",
@@ -898,13 +1028,698 @@
     },
     {
       "path": "scripts/test-helpers.py",
-      "sha256": "696c7eee467ceda887992d3376659d2e8d1cfea45e091bd99187e0ab6bd0a709",
-      "size": 3167
+      "sha256": "7323ebacfdec0095a96e4478fa13941e60e6951428de680681d6f1a4347c66f9",
+      "size": 4820
     },
     {
       "path": "scripts/validate-public.py",
-      "sha256": "fede6293eee9e390e02bfd92b1435bfd2702ab73baf64023b3fb1c7b265b20d2",
-      "size": 6318
+      "sha256": "ee81663a37980905b795766dacd33bd223083f16d135225dde5f1affdea416a7",
+      "size": 7604
+    },
+    {
+      "path": "snapshots/2026-12-05/EFI/BOOT/BOOTx64.efi",
+      "sha256": "c4c8e264ad0f59ea9acd17f48457b1f30dd0b08439e5ac960dcc2043288236e2",
+      "size": 53248
+    },
+    {
+      "path": "snapshots/2026-12-05/EFI/OC/ACPI/SSDT-ALIBFix.aml",
+      "sha256": "d3b5939c7e8a8a1a81396b5f651bbe003ec7bf065a883d0a9bafa98b85dfaa33",
+      "size": 52
+    },
+    {
+      "path": "snapshots/2026-12-05/EFI/OC/ACPI/SSDT-EC.aml",
+      "sha256": "310fc7f862159901479d2fef8b203ec4c9af89f145c955c3233a48a884e14cd7",
+      "size": 125
+    },
+    {
+      "path": "snapshots/2026-12-05/EFI/OC/ACPI/SSDT-PLUG-ALT.aml",
+      "sha256": "2dae078057922029d176812ad772bce60492850d60ead6fccf7c9cadf8f48913",
+      "size": 1096
+    },
+    {
+      "path": "snapshots/2026-12-05/EFI/OC/ACPI/SSDT-USB-Reset.aml",
+      "sha256": "c6738468e37affbe31d7301d3e98e2885d9e23eb38e22fbf2d403020e987c0e3",
+      "size": 435
+    },
+    {
+      "path": "snapshots/2026-12-05/EFI/OC/ACPI/SSDT-USBX.aml",
+      "sha256": "a295f9f862ba6ee27e962d0477e7703d44a592b37f0dce5ae997605e819714a0",
+      "size": 166
+    },
+    {
+      "path": "snapshots/2026-12-05/EFI/OC/Drivers/OpenCanopy.efi",
+      "sha256": "2f1e051b8339803e4941daeea46a8e4033638e178ee971e56828519f6fba8503",
+      "size": 151552
+    },
+    {
+      "path": "snapshots/2026-12-05/EFI/OC/Drivers/OpenRuntime.efi",
+      "sha256": "12b9c3048bf4cd21133765bdc1355db513d7c60430347defcade1445e2a0b693",
+      "size": 36864
+    },
+    {
+      "path": "snapshots/2026-12-05/EFI/OC/Drivers/OpenVariableRuntimeDxe.efi",
+      "sha256": "49c60c7f284b64b2190febbb9f82c0e72f4dbc058a896a27131a0c2790a547a8",
+      "size": 69632
+    },
+    {
+      "path": "snapshots/2026-12-05/EFI/OC/Drivers/ResetNvramEntry.efi",
+      "sha256": "5217eff381595ecd1a642d735c4179870c69a72c1302cc38279e034d4bc0a95f",
+      "size": 57344
+    },
+    {
+      "path": "snapshots/2026-12-05/EFI/OC/Kexts/AMFIPass.kext/Contents/Info.plist",
+      "sha256": "eb3fda04c0e8c8ce0ef4cfc984dcfb771db6aee476d379bd4bc3b7a74a00e4e9",
+      "size": 2353
+    },
+    {
+      "path": "snapshots/2026-12-05/EFI/OC/Kexts/AMFIPass.kext/Contents/MacOS/AMFIPass",
+      "sha256": "4c35bc196d35c69b5f9dca83fe733801211c7828716f51585c7f5450039ca884",
+      "size": 832960
+    },
+    {
+      "path": "snapshots/2026-12-05/EFI/OC/Kexts/AMFIPass.kext/Contents/_CodeSignature/CodeResources",
+      "sha256": "6686de10a28a2fe11b36cbb86dcbacc827cfc4ea116b4dabf1845e5aee629e9b",
+      "size": 2200
+    },
+    {
+      "path": "snapshots/2026-12-05/EFI/OC/Kexts/AirportItlwm.kext/Contents/Info.plist",
+      "sha256": "7c40b4f5357b2285ddba9d2f650d639aed13fbb2b046fb3746be98ebaf258770",
+      "size": 3921
+    },
+    {
+      "path": "snapshots/2026-12-05/EFI/OC/Kexts/AirportItlwm.kext/Contents/MacOS/AirportItlwm",
+      "sha256": "34e757cd087673e341f070a7af801db947d8607269b2862f5933bbf81836b06c",
+      "size": 15922176
+    },
+    {
+      "path": "snapshots/2026-12-05/EFI/OC/Kexts/AppleIGC.kext/Contents/Info.plist",
+      "sha256": "8678ed9166802a60564b2293e82d91c63100bb982e8c0053da7c3fa4b8b46db0",
+      "size": 2642
+    },
+    {
+      "path": "snapshots/2026-12-05/EFI/OC/Kexts/AppleIGC.kext/Contents/MacOS/AppleIGC",
+      "sha256": "835a907255fbaed4bbb0786361f86c974e261785741ba54d4eea0b9be5c26a6e",
+      "size": 100352
+    },
+    {
+      "path": "snapshots/2026-12-05/EFI/OC/Kexts/AppleMCEReporterDisabler.kext/Contents/Info.plist",
+      "sha256": "597ee9b2c34ef29bc6b9c2774c2e0c41e2a7847e6a99bdad595072c0961f4253",
+      "size": 1937
+    },
+    {
+      "path": "snapshots/2026-12-05/EFI/OC/Kexts/BlueToolFixup.kext/Contents/Info.plist",
+      "sha256": "a0fcdb909add9c5201f1b188f0a8a70ded80a29f29b9b8a74960cc2aff8ed85a",
+      "size": 2225
+    },
+    {
+      "path": "snapshots/2026-12-05/EFI/OC/Kexts/BlueToolFixup.kext/Contents/MacOS/BlueToolFixup",
+      "sha256": "f3244382a43866138ff449b14f1e54fb069ad3e4b14cbc753858650efdbbce52",
+      "size": 41296
+    },
+    {
+      "path": "snapshots/2026-12-05/EFI/OC/Kexts/ForbiddenItlwm.kext/Contents/Info.plist",
+      "sha256": "3f3aec5c34223103b8515a9035d9a785cf7aaafbb9b97b209ab35e01efba0f08",
+      "size": 3472
+    },
+    {
+      "path": "snapshots/2026-12-05/EFI/OC/Kexts/ForbiddenItlwm.kext/Contents/MacOS/ForbiddenItlwm",
+      "sha256": "9ced4c5ecd43400cf299d173714cd81f9a840eeba2c61b5fda81348f5647d5f8",
+      "size": 16252168
+    },
+    {
+      "path": "snapshots/2026-12-05/EFI/OC/Kexts/IntelBTPatcher.kext/Contents/Info.plist",
+      "sha256": "7c2d8fba4a194b6691c25d90fcbd0ce4e26ee2d51c659c28cd5825536f7ce7cd",
+      "size": 2345
+    },
+    {
+      "path": "snapshots/2026-12-05/EFI/OC/Kexts/IntelBTPatcher.kext/Contents/MacOS/IntelBTPatcher",
+      "sha256": "ddef8d044500a75dba14ec8055fa65c89327069770b7a5cb95779c56dd21dc69",
+      "size": 41240
+    },
+    {
+      "path": "snapshots/2026-12-05/EFI/OC/Kexts/IntelBluetoothFirmware.kext/Contents/Info.plist",
+      "sha256": "0c8d9d44cf63c42361bae8cf8973a88ae85d786c7bd0d6f1aeb0f049d6a189f8",
+      "size": 8343
+    },
+    {
+      "path": "snapshots/2026-12-05/EFI/OC/Kexts/IntelBluetoothFirmware.kext/Contents/MacOS/IntelBluetoothFirmware",
+      "sha256": "397376f723455c2df92bf160b59f4d2f86d492ab31138078e2232d7f0c1e18db",
+      "size": 11776432
+    },
+    {
+      "path": "snapshots/2026-12-05/EFI/OC/Kexts/Lilu.kext/Contents/Info.plist",
+      "sha256": "c35d818b19efeb0c75cf8a38786e24224c73ea720b941d02896b9bbddb370d74",
+      "size": 2743
+    },
+    {
+      "path": "snapshots/2026-12-05/EFI/OC/Kexts/Lilu.kext/Contents/MacOS/Lilu",
+      "sha256": "6bc64e6d9e1b4dd1f7c6477365d0b7f14734aa00be76321205e1e7a105d4340b",
+      "size": 543848
+    },
+    {
+      "path": "snapshots/2026-12-05/EFI/OC/Kexts/NVMeFix.kext/Contents/Info.plist",
+      "sha256": "497be1345c277df6cd131715e39c12c834ad22237b94a82d50b2039e10549d67",
+      "size": 2370
+    },
+    {
+      "path": "snapshots/2026-12-05/EFI/OC/Kexts/NVMeFix.kext/Contents/MacOS/NVMeFix",
+      "sha256": "d32c743220011f162ac104cdf73b1bce71cca77459a54553e461b89b9837a4d6",
+      "size": 51312
+    },
+    {
+      "path": "snapshots/2026-12-05/EFI/OC/Kexts/PhxBringup.kext/Contents/Info.plist",
+      "sha256": "05d17cf6d755730497021298d4f57153066d4d64228fdcf28e358b61a82375a5",
+      "size": 1677
+    },
+    {
+      "path": "snapshots/2026-12-05/EFI/OC/Kexts/PhxBringup.kext/Contents/MacOS/PhxBringup",
+      "sha256": "eafe64aadb6f4a6095038d52fddd4c38e935d03c936a04705da9c881be3eeb0d",
+      "size": 112272
+    },
+    {
+      "path": "snapshots/2026-12-05/EFI/OC/Kexts/PhxBringup.kext/Contents/_CodeSignature/CodeResources",
+      "sha256": "6686de10a28a2fe11b36cbb86dcbacc827cfc4ea116b4dabf1845e5aee629e9b",
+      "size": 2200
+    },
+    {
+      "path": "snapshots/2026-12-05/EFI/OC/Kexts/RyzenHV.kext/Contents/Info.plist",
+      "sha256": "1393bb1b322a11e9390c4d4c877df8ae619371944d82c4a29b49a829dd8bc814",
+      "size": 1579
+    },
+    {
+      "path": "snapshots/2026-12-05/EFI/OC/Kexts/RyzenHV.kext/Contents/MacOS/RyzenHV",
+      "sha256": "e12ff3b295b2d2b8a1abc291e42f4f1db699d4236022fd668cdcfafc2b45ae3d",
+      "size": 174816
+    },
+    {
+      "path": "snapshots/2026-12-05/EFI/OC/Kexts/USBToolBox.kext/Contents/Info.plist",
+      "sha256": "f6095d4d3b026aa05169a71b32313d343ab4ac114a2be667dd64479d6643cab3",
+      "size": 1804
+    },
+    {
+      "path": "snapshots/2026-12-05/EFI/OC/Kexts/USBToolBox.kext/Contents/MacOS/USBToolBox",
+      "sha256": "c5c8dc205a079ee3f90b7875fb5ff622e4f15d32f29cf519123dab2822c422b7",
+      "size": 39360
+    },
+    {
+      "path": "snapshots/2026-12-05/EFI/OC/Kexts/UTBDefault.kext/Contents/Info.plist",
+      "sha256": "e831e8bc5b05d8ca6283909413368e1e5f12d7cd8473600fa3b9cc634157582a",
+      "size": 1306
+    },
+    {
+      "path": "snapshots/2026-12-05/EFI/OC/Kexts/VirtualSMC.kext/Contents/Info.plist",
+      "sha256": "332234697a5353dcbc697ba9d90eef1ec381b1fd72e5134399880eedb00d9e58",
+      "size": 8652
+    },
+    {
+      "path": "snapshots/2026-12-05/EFI/OC/Kexts/VirtualSMC.kext/Contents/MacOS/VirtualSMC",
+      "sha256": "bf91e9542b86c20acaf210353a93742291c49328e2d14b03fa0fa4fc52b3b5ce",
+      "size": 245820
+    },
+    {
+      "path": "snapshots/2026-12-05/EFI/OC/OpenCore.efi",
+      "sha256": "cd8e3c20c2748e8261a3ac78ab93f70b0508a4a02081ad951593fbc34c641e6e",
+      "size": 872448
+    },
+    {
+      "path": "snapshots/2026-12-05/EFI/OC/Resources/Font/Font_1x.bin",
+      "sha256": "5c25792248d6d2d6e538ab795d05cdc96cb871ca28fe38fa040ff98fec624e95",
+      "size": 1985
+    },
+    {
+      "path": "snapshots/2026-12-05/EFI/OC/Resources/Font/Font_1x.png",
+      "sha256": "702a639bdef7cf93d6145d08af7a8092c4707c08cfba3769253f1c0bb19b1b94",
+      "size": 3426
+    },
+    {
+      "path": "snapshots/2026-12-05/EFI/OC/Resources/Font/Font_2x.bin",
+      "sha256": "b36ad2b2dcdde146759452d2514b7f7800b9c6898fa284566965d69f611bb188",
+      "size": 1988
+    },
+    {
+      "path": "snapshots/2026-12-05/EFI/OC/Resources/Font/Font_2x.png",
+      "sha256": "4fb45cd7c411a0fa2fca0ea4c1fc2a0130f8af0bcdc71274ec80fbb19f14ac4e",
+      "size": 7424
+    },
+    {
+      "path": "snapshots/2026-12-05/EFI/OC/Resources/Font/Terminus.hex",
+      "sha256": "b735876e698c5bf1ee3445efafd87d834b5fb68e40788f477bcbd8bc7ce0086d",
+      "size": 51528
+    },
+    {
+      "path": "snapshots/2026-12-05/EFI/OC/Resources/Font/TerminusCore.hex",
+      "sha256": "564b9c0dabfb1f70f557b510161b489a287f75c8e5787351329347b5448a484b",
+      "size": 51528
+    },
+    {
+      "path": "snapshots/2026-12-05/EFI/OC/Resources/Image/Acidanthera/GoldenGate/AppleRecv.icns",
+      "sha256": "fc180d0432bad63b9107d7a76a23156ca4c14e9ac5c01f924ef6ba372a3073da",
+      "size": 98171
+    },
+    {
+      "path": "snapshots/2026-12-05/EFI/OC/Resources/Image/Acidanthera/GoldenGate/AppleTM.icns",
+      "sha256": "64f31d67d65d2351309bc32f44c4972b48510b3b245f9265e3ce3b57ce7ebb0c",
+      "size": 66217
+    },
+    {
+      "path": "snapshots/2026-12-05/EFI/OC/Resources/Image/Acidanthera/GoldenGate/Background.icns",
+      "sha256": "fc1b8ece1f52950bee1daa57590d1ad465f3aa27964999075b7a1351c745239d",
+      "size": 2552118
+    },
+    {
+      "path": "snapshots/2026-12-05/EFI/OC/Resources/Image/Acidanthera/GoldenGate/BtnFocus.icns",
+      "sha256": "212e108c036baeda95163239b3f7ba7850c8681f4d2e1a490f45123ba9bbccdf",
+      "size": 2650
+    },
+    {
+      "path": "snapshots/2026-12-05/EFI/OC/Resources/Image/Acidanthera/GoldenGate/Cursor.icns",
+      "sha256": "26ae7219502f3d5afabf8b419347bc82d0ba26a144ac2d07e01f7d291eff600d",
+      "size": 1262
+    },
+    {
+      "path": "snapshots/2026-12-05/EFI/OC/Resources/Image/Acidanthera/GoldenGate/Dot.icns",
+      "sha256": "01a532a925dccee47ddddcff2e0cf5bb99d8511d223ea73bae98b398def50383",
+      "size": 293
+    },
+    {
+      "path": "snapshots/2026-12-05/EFI/OC/Resources/Image/Acidanthera/GoldenGate/Enter.icns",
+      "sha256": "e9d470bf199b55f5b69d87cac644a6c2eab16972046b4785399a2781c9b960f4",
+      "size": 1651
+    },
+    {
+      "path": "snapshots/2026-12-05/EFI/OC/Resources/Image/Acidanthera/GoldenGate/ExtAppleRecv.icns",
+      "sha256": "62374830c08e1c55a4bd38e10c8861664927d3322f7ad38e13f7ca1e5909011b",
+      "size": 94546
+    },
+    {
+      "path": "snapshots/2026-12-05/EFI/OC/Resources/Image/Acidanthera/GoldenGate/ExtAppleTM.icns",
+      "sha256": "7c821d9f307e4dd0305c7e7271bf990f727a654541957905a76fd6004badc830",
+      "size": 76078
+    },
+    {
+      "path": "snapshots/2026-12-05/EFI/OC/Resources/Image/Acidanthera/GoldenGate/ExtHardDrive.icns",
+      "sha256": "fb8a9d0a558deb0919d9634c509ccfada0957e288a99dd5245bf98e3c8307710",
+      "size": 65723
+    },
+    {
+      "path": "snapshots/2026-12-05/EFI/OC/Resources/Image/Acidanthera/GoldenGate/FirmwareSettings.icns",
+      "sha256": "fc180d0432bad63b9107d7a76a23156ca4c14e9ac5c01f924ef6ba372a3073da",
+      "size": 98171
+    },
+    {
+      "path": "snapshots/2026-12-05/EFI/OC/Resources/Image/Acidanthera/GoldenGate/HardDrive.icns",
+      "sha256": "31bc2517fcda7815df6735d6335f396991a73924cda0a4e0467de323f33f9b43",
+      "size": 83952
+    },
+    {
+      "path": "snapshots/2026-12-05/EFI/OC/Resources/Image/Acidanthera/GoldenGate/Left.icns",
+      "sha256": "e1164d66ee772488c0063d62944551dc822583a6fd821d933431c5b6506021b7",
+      "size": 3048
+    },
+    {
+      "path": "snapshots/2026-12-05/EFI/OC/Resources/Image/Acidanthera/GoldenGate/Lock.icns",
+      "sha256": "b5cc458e76b6084e3c9b7e9d487c1eb3fda6e4e75d4f2814bf77c03a07d0fd1c",
+      "size": 2622
+    },
+    {
+      "path": "snapshots/2026-12-05/EFI/OC/Resources/Image/Acidanthera/GoldenGate/NetworkBoot.icns",
+      "sha256": "fc180d0432bad63b9107d7a76a23156ca4c14e9ac5c01f924ef6ba372a3073da",
+      "size": 98171
+    },
+    {
+      "path": "snapshots/2026-12-05/EFI/OC/Resources/Image/Acidanthera/GoldenGate/OpticalDrive.icns",
+      "sha256": "680cadd001ecde81a229efa4010993fa24a1e750c69a7e8b89864aeafda4edea",
+      "size": 85314
+    },
+    {
+      "path": "snapshots/2026-12-05/EFI/OC/Resources/Image/Acidanthera/GoldenGate/Password.icns",
+      "sha256": "41f06cfdda896309ce5e9b5090aeb9c27ec122e611b3ee6781800c30a9249554",
+      "size": 808
+    },
+    {
+      "path": "snapshots/2026-12-05/EFI/OC/Resources/Image/Acidanthera/GoldenGate/Restart.icns",
+      "sha256": "e209f499b0b7146681c7e2e6bdfb704cad77a5a53c3e5d54f4e2619130b203c9",
+      "size": 5790
+    },
+    {
+      "path": "snapshots/2026-12-05/EFI/OC/Resources/Image/Acidanthera/GoldenGate/Right.icns",
+      "sha256": "e4fd0804750b2bdb200a5a330fdb7e6215d15078ad2636bd59f6a42a7fafe072",
+      "size": 3019
+    },
+    {
+      "path": "snapshots/2026-12-05/EFI/OC/Resources/Image/Acidanthera/GoldenGate/Selected.icns",
+      "sha256": "4ab8d03666fcffd97ae186ece59345a37026ec29fb92b3bf44e008756d164a46",
+      "size": 1348
+    },
+    {
+      "path": "snapshots/2026-12-05/EFI/OC/Resources/Image/Acidanthera/GoldenGate/Selector.icns",
+      "sha256": "4e04c037b144f4280a139650334f906d2a061e9c4e3219a3883c9c6cd3ac1fdb",
+      "size": 3010
+    },
+    {
+      "path": "snapshots/2026-12-05/EFI/OC/Resources/Image/Acidanthera/GoldenGate/SetDefault.icns",
+      "sha256": "67d3fc19ee6dbec418707622a46e0e2a13d1655c9cd3c84086fc6c6f5f3dc43a",
+      "size": 3415
+    },
+    {
+      "path": "snapshots/2026-12-05/EFI/OC/Resources/Image/Acidanthera/GoldenGate/Shell.icns",
+      "sha256": "a0c5aec926f6e464b36c616f3db13f0c221f398ceb4837cb8da143e041417a09",
+      "size": 12072
+    },
+    {
+      "path": "snapshots/2026-12-05/EFI/OC/Resources/Image/Acidanthera/GoldenGate/ShutDown.icns",
+      "sha256": "bb45a9e0150df64103c4983471e73525b7fb9e32563714ab14af67c1f806002d",
+      "size": 6168
+    },
+    {
+      "path": "snapshots/2026-12-05/EFI/OC/Resources/Image/Acidanthera/GoldenGate/Tool.icns",
+      "sha256": "5fbc68bf73fae6827666691df931285cb94fdece85460c9704b64870967c1985",
+      "size": 15342
+    },
+    {
+      "path": "snapshots/2026-12-05/EFI/OC/Resources/Image/Acidanthera/GoldenGate/Windows.icns",
+      "sha256": "2243e220039646a582304ce66619e1cfa758394e6f3abb58b93ab9eb1164ab90",
+      "size": 63399
+    },
+    {
+      "path": "snapshots/2026-12-05/EFI/OC/Resources/Image/GFlip/Midnight/Apple.icns",
+      "sha256": "990d87d651df991ee39a490d72a479608b7d14cad178f282072ea205dc7dd8b3",
+      "size": 30215
+    },
+    {
+      "path": "snapshots/2026-12-05/EFI/OC/Resources/Image/GFlip/Midnight/AppleRecv.icns",
+      "sha256": "990d87d651df991ee39a490d72a479608b7d14cad178f282072ea205dc7dd8b3",
+      "size": 30215
+    },
+    {
+      "path": "snapshots/2026-12-05/EFI/OC/Resources/Image/GFlip/Midnight/AppleTM.icns",
+      "sha256": "64f31d67d65d2351309bc32f44c4972b48510b3b245f9265e3ce3b57ce7ebb0c",
+      "size": 66217
+    },
+    {
+      "path": "snapshots/2026-12-05/EFI/OC/Resources/Image/GFlip/Midnight/Background.icns",
+      "sha256": "80fc10dc8387026158f9f0cedf5a12a25efc554eac5a342f9a9b64a48b999b6d",
+      "size": 757947
+    },
+    {
+      "path": "snapshots/2026-12-05/EFI/OC/Resources/Image/GFlip/Midnight/BtnFocus.icns",
+      "sha256": "212e108c036baeda95163239b3f7ba7850c8681f4d2e1a490f45123ba9bbccdf",
+      "size": 2650
+    },
+    {
+      "path": "snapshots/2026-12-05/EFI/OC/Resources/Image/GFlip/Midnight/Cursor.icns",
+      "sha256": "26ae7219502f3d5afabf8b419347bc82d0ba26a144ac2d07e01f7d291eff600d",
+      "size": 1262
+    },
+    {
+      "path": "snapshots/2026-12-05/EFI/OC/Resources/Image/GFlip/Midnight/Dot.icns",
+      "sha256": "01a532a925dccee47ddddcff2e0cf5bb99d8511d223ea73bae98b398def50383",
+      "size": 293
+    },
+    {
+      "path": "snapshots/2026-12-05/EFI/OC/Resources/Image/GFlip/Midnight/Enter.icns",
+      "sha256": "e9d470bf199b55f5b69d87cac644a6c2eab16972046b4785399a2781c9b960f4",
+      "size": 1651
+    },
+    {
+      "path": "snapshots/2026-12-05/EFI/OC/Resources/Image/GFlip/Midnight/ExtApple.icns",
+      "sha256": "990d87d651df991ee39a490d72a479608b7d14cad178f282072ea205dc7dd8b3",
+      "size": 30215
+    },
+    {
+      "path": "snapshots/2026-12-05/EFI/OC/Resources/Image/GFlip/Midnight/ExtAppleRecv.icns",
+      "sha256": "990d87d651df991ee39a490d72a479608b7d14cad178f282072ea205dc7dd8b3",
+      "size": 30215
+    },
+    {
+      "path": "snapshots/2026-12-05/EFI/OC/Resources/Image/GFlip/Midnight/ExtAppleTM.icns",
+      "sha256": "7c821d9f307e4dd0305c7e7271bf990f727a654541957905a76fd6004badc830",
+      "size": 76078
+    },
+    {
+      "path": "snapshots/2026-12-05/EFI/OC/Resources/Image/GFlip/Midnight/ExtHardDrive.icns",
+      "sha256": "fb8a9d0a558deb0919d9634c509ccfada0957e288a99dd5245bf98e3c8307710",
+      "size": 65723
+    },
+    {
+      "path": "snapshots/2026-12-05/EFI/OC/Resources/Image/GFlip/Midnight/ExtWindows.icns",
+      "sha256": "da3c4e7e7d04a30516913ef03e6907edb77d000b8adf9ac918351a12a3663263",
+      "size": 24228
+    },
+    {
+      "path": "snapshots/2026-12-05/EFI/OC/Resources/Image/GFlip/Midnight/FirmwareSettings.icns",
+      "sha256": "fc180d0432bad63b9107d7a76a23156ca4c14e9ac5c01f924ef6ba372a3073da",
+      "size": 98171
+    },
+    {
+      "path": "snapshots/2026-12-05/EFI/OC/Resources/Image/GFlip/Midnight/HardDrive.icns",
+      "sha256": "31bc2517fcda7815df6735d6335f396991a73924cda0a4e0467de323f33f9b43",
+      "size": 83952
+    },
+    {
+      "path": "snapshots/2026-12-05/EFI/OC/Resources/Image/GFlip/Midnight/Left.icns",
+      "sha256": "e1164d66ee772488c0063d62944551dc822583a6fd821d933431c5b6506021b7",
+      "size": 3048
+    },
+    {
+      "path": "snapshots/2026-12-05/EFI/OC/Resources/Image/GFlip/Midnight/Lock.icns",
+      "sha256": "b5cc458e76b6084e3c9b7e9d487c1eb3fda6e4e75d4f2814bf77c03a07d0fd1c",
+      "size": 2622
+    },
+    {
+      "path": "snapshots/2026-12-05/EFI/OC/Resources/Image/GFlip/Midnight/NetworkBoot.icns",
+      "sha256": "fc180d0432bad63b9107d7a76a23156ca4c14e9ac5c01f924ef6ba372a3073da",
+      "size": 98171
+    },
+    {
+      "path": "snapshots/2026-12-05/EFI/OC/Resources/Image/GFlip/Midnight/OpticalDrive.icns",
+      "sha256": "680cadd001ecde81a229efa4010993fa24a1e750c69a7e8b89864aeafda4edea",
+      "size": 85314
+    },
+    {
+      "path": "snapshots/2026-12-05/EFI/OC/Resources/Image/GFlip/Midnight/Password.icns",
+      "sha256": "41f06cfdda896309ce5e9b5090aeb9c27ec122e611b3ee6781800c30a9249554",
+      "size": 808
+    },
+    {
+      "path": "snapshots/2026-12-05/EFI/OC/Resources/Image/GFlip/Midnight/Restart.icns",
+      "sha256": "e209f499b0b7146681c7e2e6bdfb704cad77a5a53c3e5d54f4e2619130b203c9",
+      "size": 5790
+    },
+    {
+      "path": "snapshots/2026-12-05/EFI/OC/Resources/Image/GFlip/Midnight/Right.icns",
+      "sha256": "e4fd0804750b2bdb200a5a330fdb7e6215d15078ad2636bd59f6a42a7fafe072",
+      "size": 3019
+    },
+    {
+      "path": "snapshots/2026-12-05/EFI/OC/Resources/Image/GFlip/Midnight/Selected.icns",
+      "sha256": "cd166325f5dbd0bf0dba2fde3a95a5d58657b9aa3075833f2485b65b6ceb0565",
+      "size": 36252
+    },
+    {
+      "path": "snapshots/2026-12-05/EFI/OC/Resources/Image/GFlip/Midnight/Selector.icns",
+      "sha256": "26d7f5cd7a6dd15a67b8035af017f1e73cdb250690e8e814d91d1a930f447c32",
+      "size": 7975
+    },
+    {
+      "path": "snapshots/2026-12-05/EFI/OC/Resources/Image/GFlip/Midnight/SetDefault.icns",
+      "sha256": "67d3fc19ee6dbec418707622a46e0e2a13d1655c9cd3c84086fc6c6f5f3dc43a",
+      "size": 3415
+    },
+    {
+      "path": "snapshots/2026-12-05/EFI/OC/Resources/Image/GFlip/Midnight/Shell.icns",
+      "sha256": "a0c5aec926f6e464b36c616f3db13f0c221f398ceb4837cb8da143e041417a09",
+      "size": 12072
+    },
+    {
+      "path": "snapshots/2026-12-05/EFI/OC/Resources/Image/GFlip/Midnight/ShutDown.icns",
+      "sha256": "bb45a9e0150df64103c4983471e73525b7fb9e32563714ab14af67c1f806002d",
+      "size": 6168
+    },
+    {
+      "path": "snapshots/2026-12-05/EFI/OC/Resources/Image/GFlip/Midnight/Tool.icns",
+      "sha256": "5fbc68bf73fae6827666691df931285cb94fdece85460c9704b64870967c1985",
+      "size": 15342
+    },
+    {
+      "path": "snapshots/2026-12-05/EFI/OC/Resources/Image/GFlip/Midnight/Ubuntu.icns",
+      "sha256": "f9688d3b6a701ef424ec314621f7330f1056ef6417a19fcb9d6d7979cccf328c",
+      "size": 14656
+    },
+    {
+      "path": "snapshots/2026-12-05/EFI/OC/Resources/Image/GFlip/Midnight/Windows.icns",
+      "sha256": "da3c4e7e7d04a30516913ef03e6907edb77d000b8adf9ac918351a12a3663263",
+      "size": 24228
+    },
+    {
+      "path": "snapshots/2026-12-05/EFI/OC/Resources/Label/Apple.l2x",
+      "sha256": "6aa42eb95f29e079d9c8cc3d0f7389e86bb2687a22d8b1f998e4cc887b0ff01d",
+      "size": 1733
+    },
+    {
+      "path": "snapshots/2026-12-05/EFI/OC/Resources/Label/Apple.lbl",
+      "sha256": "05ebabf70939c3192689dd8e10ed67ee126bef9b0011a11b8a5b1fb6cb07b159",
+      "size": 437
+    },
+    {
+      "path": "snapshots/2026-12-05/EFI/OC/Resources/Label/AppleRecv.l2x",
+      "sha256": "e392929ade151bd3a9aa1be5af3172cd8b62ea4d5a71d0f5d23284eeed4b068c",
+      "size": 3917
+    },
+    {
+      "path": "snapshots/2026-12-05/EFI/OC/Resources/Label/AppleRecv.lbl",
+      "sha256": "64d97c131c4898e9658dcaed6f41d18fdc99c2f3ce57b6c17fe51582ad6ab8dc",
+      "size": 977
+    },
+    {
+      "path": "snapshots/2026-12-05/EFI/OC/Resources/Label/AppleTM.l2x",
+      "sha256": "be554bcb496358e27afc22c104a8b7b53b278b7cd235048b032de0ac9bf715e7",
+      "size": 3149
+    },
+    {
+      "path": "snapshots/2026-12-05/EFI/OC/Resources/Label/AppleTM.lbl",
+      "sha256": "14740dfb9ae756da0bbe711849698e4ffadce1af579b4acf8782f4148a9a76d0",
+      "size": 785
+    },
+    {
+      "path": "snapshots/2026-12-05/EFI/OC/Resources/Label/EFIBoot.l2x",
+      "sha256": "b54ab5ad6efaa91faaad7548f5123c6e7a8259f967016b469e10e0093838219e",
+      "size": 1997
+    },
+    {
+      "path": "snapshots/2026-12-05/EFI/OC/Resources/Label/EFIBoot.lbl",
+      "sha256": "65ccb5c20f0d66a66651a710872e8a907d7d41b7049c647d620bcad2ca8e35b0",
+      "size": 497
+    },
+    {
+      "path": "snapshots/2026-12-05/EFI/OC/Resources/Label/FirmwareSettings.l2x",
+      "sha256": "b394d10906753ac6b4b2093a3faa910f47c63b66a75d158af7c9b4bc5bb44f7d",
+      "size": 3989
+    },
+    {
+      "path": "snapshots/2026-12-05/EFI/OC/Resources/Label/FirmwareSettings.lbl",
+      "sha256": "684cf28697853dde9a7b0dd808abdf9f3a1addc92cd18bd7cfc967ef2cf2e1e0",
+      "size": 1001
+    },
+    {
+      "path": "snapshots/2026-12-05/EFI/OC/Resources/Label/NetworkBoot.l2x",
+      "sha256": "97d240031c58bd57212e6ce6669d09d65227aab5925bbf774fdae52f750b2fc3",
+      "size": 2885
+    },
+    {
+      "path": "snapshots/2026-12-05/EFI/OC/Resources/Label/NetworkBoot.lbl",
+      "sha256": "4c43c69b135197fbaf8ab07f16e20caeb49f487300fd223215bcbc61a37927b2",
+      "size": 725
+    },
+    {
+      "path": "snapshots/2026-12-05/EFI/OC/Resources/Label/Other.l2x",
+      "sha256": "6d3a2a558fee3182b56d92112978d6df263fafc5088bfbcab4cc487e5a91bcf1",
+      "size": 2165
+    },
+    {
+      "path": "snapshots/2026-12-05/EFI/OC/Resources/Label/Other.lbl",
+      "sha256": "9aa2273bf7f99fbabc7ee9040c5ce8990945c092f8431611aa572616827f7fca",
+      "size": 545
+    },
+    {
+      "path": "snapshots/2026-12-05/EFI/OC/Resources/Label/ResetNVRAM.l2x",
+      "sha256": "85830a7a31ec8e232bb894d15a56f58211982c3f675a3eb6fe8190f403000643",
+      "size": 3221
+    },
+    {
+      "path": "snapshots/2026-12-05/EFI/OC/Resources/Label/ResetNVRAM.lbl",
+      "sha256": "c7f13025cc256d057a0262a080ec0ed933fff720218bbf47c8762f2fe4350098",
+      "size": 809
+    },
+    {
+      "path": "snapshots/2026-12-05/EFI/OC/Resources/Label/SIPDisabled.l2x",
+      "sha256": "49eeda24c9b7b6253186331f9c3eff8bbab7287dbba0caa1b8cd57df10af4318",
+      "size": 4781
+    },
+    {
+      "path": "snapshots/2026-12-05/EFI/OC/Resources/Label/SIPDisabled.lbl",
+      "sha256": "4b15858879b7e012719cfd8b70928db011464d7482116b948f48c9b7b5b033a4",
+      "size": 1193
+    },
+    {
+      "path": "snapshots/2026-12-05/EFI/OC/Resources/Label/SIPEnabled.l2x",
+      "sha256": "f22ce9288f8859aa0ce7609e4e20d36c3129fa580056a1c7a783aa65bb900430",
+      "size": 4661
+    },
+    {
+      "path": "snapshots/2026-12-05/EFI/OC/Resources/Label/SIPEnabled.lbl",
+      "sha256": "5055101c0062c6111a5348ebefc167406050c86ca07c51880dd25879d531be57",
+      "size": 1169
+    },
+    {
+      "path": "snapshots/2026-12-05/EFI/OC/Resources/Label/Shell.l2x",
+      "sha256": "88bfe376d4d3efcc1ae36875b7ae0dc1fdf27f7a3c2d859b0b8a5f87f63ad1bf",
+      "size": 2405
+    },
+    {
+      "path": "snapshots/2026-12-05/EFI/OC/Resources/Label/Shell.lbl",
+      "sha256": "ef2b6cd9fc4e11c3ed558555fcfbe9fb3377fd5d87212ceb5e1dc1fa945e0445",
+      "size": 605
+    },
+    {
+      "path": "snapshots/2026-12-05/EFI/OC/Resources/Label/Tool.l2x",
+      "sha256": "2fd447ae24b4c1b43a631f5a116a1b5a59c58f49959fce4c5fed7e774f07bf24",
+      "size": 1037
+    },
+    {
+      "path": "snapshots/2026-12-05/EFI/OC/Resources/Label/Tool.lbl",
+      "sha256": "8009b579c70b91f032912694dd25da86bde6c194df1765914d099d8d8e4e7b35",
+      "size": 257
+    },
+    {
+      "path": "snapshots/2026-12-05/EFI/OC/Resources/Label/Windows.l2x",
+      "sha256": "c64885a9f5b7717321a49927de98f14d19cbb7ae121a1d0f9f62d7d74daf43e0",
+      "size": 2117
+    },
+    {
+      "path": "snapshots/2026-12-05/EFI/OC/Resources/Label/Windows.lbl",
+      "sha256": "a19afffbcff69562165a6ec37125f07b140dc58f0f14d1522c326c5cab3c09b3",
+      "size": 533
+    },
+    {
+      "path": "snapshots/2026-12-05/EFI/OC/config.plist",
+      "sha256": "a5bfd049f68a8696f699554fa21fa5a61caa94ce413c9b47a81c82a3b3b7050f",
+      "size": 49442
+    },
+    {
+      "path": "snapshots/2026-12-05/README.md",
+      "sha256": "8938748f44d98adf72f8d396b02b20b83fadfed85147c42186e4fdee708ff414",
+      "size": 910
+    },
+    {
+      "path": "snapshots/2026-12-05/boot-reference/bringup5.once.sh",
+      "sha256": "080233b4bc1c8ad666504d2e1e2ed576379e16e2a074add802b06d62bee91ef0",
+      "size": 2832
+    },
+    {
+      "path": "snapshots/2026-12-05/boot-reference/consume-once.py",
+      "sha256": "896a85a50add97236389f4563b1c91392a43570e1d5c354a27e9c04db3ac7643",
+      "size": 9989
+    },
+    {
+      "path": "snapshots/2026-12-05/boot-reference/full.once.sh",
+      "sha256": "45410ef026a53e25471e3790e2e379f48f59a9e6a9ee551488642b454186f426",
+      "size": 1357
+    },
+    {
+      "path": "snapshots/2026-12-05/boot-reference/phxboot.sh",
+      "sha256": "78e9510d58785ae7b8a7ac739a22a65eb46eb5f20ab7da241988ac5196064400",
+      "size": 4561
+    },
+    {
+      "path": "snapshots/2026-12-05/runtime-reference/NVMTLDriver",
+      "sha256": "cda861f5cd5659472e4d583e26f382d79e150d490133af8dd2e55f1ddffd070d",
+      "size": 1581760
+    },
+    {
+      "path": "snapshots/2026-12-05/runtime-reference/libvulkan_radeon.dylib",
+      "sha256": "58513da463a71d47f51334673d125bee2a4c4f5df66047a2dfabe27a02952738",
+      "size": 20895008
     },
     {
       "path": "sources/nullarc/Makefile.upstream",
@@ -1375,6 +2190,296 @@
       "path": "sources/nullarc/tools/phxctl/phxctl.c",
       "sha256": "c0a60d07b60b95f3da273bdbedf648980d30f05d337205a6e1bc7dd44a05f279",
       "size": 13587
+    },
+    {
+      "path": "sources/resource-repair-20261205/README.md",
+      "sha256": "8f66dde1aa107c12bdf82f8671161268f91fa880658dae2b149b7de4a89c3cbb",
+      "size": 1111
+    },
+    {
+      "path": "sources/resource-repair-20261205/amd/phx_topology.h",
+      "sha256": "28445bee8fc0f13a08aa52f114e4570ab6d6b8c068421dd10cf16023c06014d5",
+      "size": 4237
+    },
+    {
+      "path": "sources/resource-repair-20261205/kernel/PhxBringup.cpp",
+      "sha256": "1595fdebfd0442d8ae9a167f33b7929a24af0e085c0792a327d4683ce536a501",
+      "size": 114925
+    },
+    {
+      "path": "sources/resource-repair-20261205/kernel/PhxGpuQueue.h",
+      "sha256": "8c7ac3fc1772a2d2e9c00405b3cf924c8d2b3b660e047e3c21e77b68f0f6c136",
+      "size": 1706
+    },
+    {
+      "path": "sources/resource-repair-20261205/kernel/PhxNativeABI.h",
+      "sha256": "0dd71b28838d3e86eb10e3879556186f1222b0abd79ddfbdb19161fab6b46e65",
+      "size": 12938
+    },
+    {
+      "path": "sources/resource-repair-20261205/kernel/PhxPendingFences.h",
+      "sha256": "8296619ca8d4be10f5d9bb6814262d74ba74d28ee7740591591964c0687281b1",
+      "size": 810
+    },
+    {
+      "path": "sources/resource-repair-20261205/kernel/PhxPspLayout.h",
+      "sha256": "0f26f69db30083be071e249ae673df112580062bbd53bf63e6c050abc39b9df1",
+      "size": 899
+    },
+    {
+      "path": "sources/resource-repair-20261205/kernel/PhxRange.h",
+      "sha256": "4f4bcc1259a13f97cfe3b6a9babc77a2879a66ab0fdf8a4e75b60aa2dced3f88",
+      "size": 199
+    },
+    {
+      "path": "sources/resource-repair-20261205/kernel/PhxVcn.h",
+      "sha256": "5d45315eb5a31f493369832cf0acc4e86ab841320768e8d2e8d6cc609024638b",
+      "size": 2593
+    },
+    {
+      "path": "sources/resource-repair-20261205/kernel/PhxVcnImpl.inc",
+      "sha256": "3a31732826f082bac54ca08f4ff94bf524e17ecdd730fdd807012cb02eddd1c5",
+      "size": 19161
+    },
+    {
+      "path": "sources/resource-repair-20261205/kernel/kmod_info.c",
+      "sha256": "b2aba9a49ad7cfccdacb168bb0b08a4f5b4ee1cb45d23ca0dc8d11d8ec4748f0",
+      "size": 537
+    },
+    {
+      "path": "sources/resource-repair-20261205/mesa/ac_darwin_drm.c",
+      "sha256": "37e2a18d0a77d06ed9a809306ad6e6dfb4ba46b972032272ee11b19b01dd1090",
+      "size": 39719
+    },
+    {
+      "path": "sources/resource-repair-20261205/plugin/NVMTLDevice.m",
+      "sha256": "b68c1e7f5782597df7d57d0d58d809896f39659f85a260418e4a12789e30acb6",
+      "size": 150407
+    },
+    {
+      "path": "sources/resource-repair-20261205/plugin/NVMTLDevice_contract.m",
+      "sha256": "28b9dab175348f62f311ef09fc6b3e731c73c0afcbc4749f2e7e07dc63552a12",
+      "size": 6819
+    },
+    {
+      "path": "sources/resource-repair-20261205/plugin/NVMTLEmbedded.m",
+      "sha256": "303b8811588130a4b544c5babf6eb95d6c1c704e6dd16ba22647a9fd5af74662",
+      "size": 20404
+    },
+    {
+      "path": "sources/resource-repair-20261205/plugin/NVMTLEventSync.m",
+      "sha256": "1c76cd4d9e4522eb08ad24d832b5b889559227d9039c04d27781d327ec63551b",
+      "size": 48502
+    },
+    {
+      "path": "sources/resource-repair-20261205/plugin/NVMTLForward.m",
+      "sha256": "a196e3bd3c0dd0340609a2164dfbca1851786d6bfacdc7885f505808920fb3bd",
+      "size": 11137
+    },
+    {
+      "path": "sources/resource-repair-20261205/plugin/NVMTLGL.m",
+      "sha256": "148a6d9b2919db82f2c84d02ae6b021c2119266fba31216644f469d32f361a3a",
+      "size": 33360
+    },
+    {
+      "path": "sources/resource-repair-20261205/plugin/NVMTLGLVBlank.m",
+      "sha256": "4de51d86848d77d2f2d718523e311c9182780f601444f96575c95146b07b0086",
+      "size": 11424
+    },
+    {
+      "path": "sources/resource-repair-20261205/plugin/NVMTLLibraryLoad.m",
+      "sha256": "6c712545546f5747fb66b5ba266bd8ad5b7795267c211be9d81d834a7ba27d1f",
+      "size": 189877
+    },
+    {
+      "path": "sources/resource-repair-20261205/plugin/NVMTLObjects.h",
+      "sha256": "d550ebb32dd7a4053cc3ef4a4f55ecddc4d925ce58f77c49323d279c45e6e9fb",
+      "size": 20483
+    },
+    {
+      "path": "sources/resource-repair-20261205/plugin/NVMTLObjects.m",
+      "sha256": "4eb733c5aa390641d243a83c63afe5a84e3a6c46d746f80dc35cdafbea3e70f3",
+      "size": 409825
+    },
+    {
+      "path": "sources/resource-repair-20261205/plugin/NVMTLPhxdec.m",
+      "sha256": "fc352cb07069f7d1915e77e45e5aa25847b8fcb908a26dcb0868a7ced2263591",
+      "size": 2713
+    },
+    {
+      "path": "sources/resource-repair-20261205/plugin/NVMTLSass.m",
+      "sha256": "3df7d8ef2f8e1edd3d1279abd23b1adc0ab1fa70b4d8860a19de2179cb7390c4",
+      "size": 19717
+    },
+    {
+      "path": "sources/resource-repair-20261205/plugin/NVMTLSassLaunch.m",
+      "sha256": "d815509c0e853a3adb41f9c29e21543f49e6ba3da6c6e4d65a2b0245f184a3f6",
+      "size": 29734
+    },
+    {
+      "path": "sources/resource-repair-20261205/plugin/NVMTLSassResolve.m",
+      "sha256": "ef275dd8c9b7ca13fc53e17ab358125cf1c60ce7b1431caf6a2db9aac1d7c8d6",
+      "size": 23629
+    },
+    {
+      "path": "sources/resource-repair-20261205/plugin/NVMTLVendorCompiler.m",
+      "sha256": "33f8d290b8b3fdca3e881905774edf63a3331ec73d35e0bd8c0cb3c0123c309f",
+      "size": 24377
+    },
+    {
+      "path": "sources/resource-repair-20261205/plugin/nvconv.metal",
+      "sha256": "8b8d604d4a68d8995d84ffa3441ce21b273406dcfac0c5e57c126b9a34f2950e",
+      "size": 8657
+    },
+    {
+      "path": "sources/resource-repair-20261205/plugin/nvconv_lib.h",
+      "sha256": "ad00db5fab28566cf276c2a17894156ed296cc5b6ef51512b67b05174e5034d3",
+      "size": 341375
+    },
+    {
+      "path": "sources/resource-repair-20261205/plugin/nvmtl_budget_gate.h",
+      "sha256": "d0090ebc4a76846f809d752d2f3d0bf5c619604cb228621a7499c7fb27796a48",
+      "size": 1182
+    },
+    {
+      "path": "sources/resource-repair-20261205/plugin/nvmtl_cmd_refusal.h",
+      "sha256": "6821066d314b3c6d96a02c31e6a96b1638753a6ce8703de8d5050e2349c7dca2",
+      "size": 2050
+    },
+    {
+      "path": "sources/resource-repair-20261205/plugin/nvmtl_fd_token.h",
+      "sha256": "e1095cab080b6d6cbed02390d569a5946436d1ff7e3484af33aca31deca0825c",
+      "size": 1167
+    },
+    {
+      "path": "sources/resource-repair-20261205/plugin/nvmtl_host_alias.h",
+      "sha256": "d92c550a3be5ce0d7e7df167af853243dfd657eb953b87f7d887240dffb721fe",
+      "size": 2277
+    },
+    {
+      "path": "sources/resource-repair-20261205/plugin/nvmtl_independent_helpers.h",
+      "sha256": "389c1770e4058f149a9c5a786fbddd513e39216a9908dd2b1e1118a10ac43f2a",
+      "size": 4871
+    },
+    {
+      "path": "sources/resource-repair-20261205/plugin/nvmtl_log_failure.h",
+      "sha256": "1f090c4f3c6b36e4b755c9e389a1faf50624a3d1c310a07788e2f724d7fba599",
+      "size": 1588
+    },
+    {
+      "path": "sources/resource-repair-20261205/plugin/nvmtl_phxdec_ready.h",
+      "sha256": "626019e2924088b1cf6322d021b4345f4ca3af7956d99976ade8b147cd8f4795",
+      "size": 1454
+    },
+    {
+      "path": "sources/resource-repair-20261205/plugin/nvmtl_physical_bounds.h",
+      "sha256": "bf3afe460229160d82b6948531d65c6f0f8f53662969f7414646f3c4ab552b5a",
+      "size": 1193
+    },
+    {
+      "path": "sources/resource-repair-20261205/plugin/nvmtl_readonly_metadata.h",
+      "sha256": "b3b2eb8d0bc675ae67d41ad2403808e4392ad7530809c695b86624ee00265718",
+      "size": 4046
+    },
+    {
+      "path": "sources/resource-repair-20261205/plugin/nvmtl_sample_depth_contract.h",
+      "sha256": "faf44f6839bfa95c0919c82b31acb451d05bf5583f1f84da69f0fab354576e49",
+      "size": 503
+    },
+    {
+      "path": "sources/resource-repair-20261205/plugin/nvmtl_sample_positions.h",
+      "sha256": "ac3d8d6d7e0de5c569b2561fc63244f325df8f12ceb437f14e47cb4b5939c4e1",
+      "size": 2724
+    },
+    {
+      "path": "sources/resource-repair-20261205/plugin/nvmtl_sampler_desc.h",
+      "sha256": "4cac887dab4f5e1bbf1b8792ed4a3a26a7042f13fb509f82150308a5a249f00c",
+      "size": 449
+    },
+    {
+      "path": "sources/resource-repair-20261205/plugin/nvmtl_sampler_key.h",
+      "sha256": "c5aa2f4f7900abead21b2fb486f413ce16ba6747295f8865cff6089ece546b2e",
+      "size": 632
+    },
+    {
+      "path": "sources/resource-repair-20261205/plugin/nvmtl_sampler_state.h",
+      "sha256": "223f23b62c4549529acb6a1f76ea6f878a33886f8f05d6f0581c2495a038f8a9",
+      "size": 3328
+    },
+    {
+      "path": "sources/resource-repair-20261205/plugin/nvmtl_sass_gate.h",
+      "sha256": "0642cd65086ee19c04c49caf78672384a82354ccc1253aeac7bbe6efb2061a24",
+      "size": 828
+    },
+    {
+      "path": "sources/resource-repair-20261205/plugin/nvmtl_sass_params.h",
+      "sha256": "ff15bbb34c45ef3ac916ad08b9eea203bd3b0991aeb1fcb213db0150e182d51e",
+      "size": 7925
+    },
+    {
+      "path": "sources/resource-repair-20261205/plugin/nvmtl_surface_owner.h",
+      "sha256": "52a50fca65ac64f5315aafa067a3332fd9352e3ba72489a96d53fe18338a4f20",
+      "size": 6829
+    },
+    {
+      "path": "sources/resource-repair-20261205/plugin/nvmtl_tex_upload.h",
+      "sha256": "3c46589d1578c9782ccd720bdbae50e16de580a404aa8116c40ae6ab0b4f9c11",
+      "size": 3604
+    },
+    {
+      "path": "sources/resource-repair-20261205/plugin/nvmtl_visibility_sum_spv.h",
+      "sha256": "978a002c34c91235dac75b7673ac2c49f1114de994f28e9d440332a16618e627",
+      "size": 3575
+    },
+    {
+      "path": "sources/resource-repair-20261205/plugin/nvmtl_vk.c",
+      "sha256": "13ff6edf9de79a9a1cca8cddff9bb8648cad4360c1867ce37fd3163b2fabad81",
+      "size": 528929
+    },
+    {
+      "path": "sources/resource-repair-20261205/plugin/nvmtl_vk.h",
+      "sha256": "d6970dd6cb696445c5fee49ee0d7097bfb855f1f4296d2bdb49b1cae56d51f91",
+      "size": 29073
+    },
+    {
+      "path": "sources/resource-repair-20261205/validation/boot-admission-final.json",
+      "sha256": "61c636f0bc26acaa1eefa3816f4f00e46626f1a2197c5eea3329341fc327f3ab",
+      "size": 107
+    },
+    {
+      "path": "sources/resource-repair-20261205/validation/emergency-vram-final.json",
+      "sha256": "41bfacd7bf7b4db3e24e0d6d0637b1de6b9cd75411dd7d15b0c6b11368b90831",
+      "size": 107
+    },
+    {
+      "path": "sources/resource-repair-20261205/validation/gpuvm-new.json",
+      "sha256": "b90a65b89839c30e6644379d10a227caefb4ebced43daa7a520e37ef0e8ddd02",
+      "size": 107
+    },
+    {
+      "path": "sources/resource-repair-20261205/validation/image-lifetime-final.json",
+      "sha256": "82cc4a56c445dbab7fb6b23cbc27fb304e27c1cbae12459345565206e7a27855",
+      "size": 107
+    },
+    {
+      "path": "sources/resource-repair-20261205/validation/native-allocation-final.json",
+      "sha256": "16a5f5806961bf698d4ca8a0aae5fa7aea1939fe7b7b86e04dc7b7521ad789f5",
+      "size": 107
+    },
+    {
+      "path": "sources/resource-repair-20261205/validation/native-sequence-final.json",
+      "sha256": "687543e6e300a3cb6f772aa5dce6ed86efe6cf9e8d793d1a7c9da495c962c664",
+      "size": 107
+    },
+    {
+      "path": "sources/resource-repair-20261205/validation/surface-owner-final.json",
+      "sha256": "fe0b34754d12e2ce46e1c9117d8ce354250da435c8e6b6fec6e7d0c8ccc8eac1",
+      "size": 107
+    },
+    {
+      "path": "sources/resource-repair-20261205/validation/transaction-final.json",
+      "sha256": "8d7638855d71f4e3cf6e1ae2bf5411fed6e014f197c2602b2ad8599d3450fa8f",
+      "size": 107
     }
   ]
 }

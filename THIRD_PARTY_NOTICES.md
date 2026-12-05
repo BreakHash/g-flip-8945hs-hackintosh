@@ -7,6 +7,7 @@
 | OpenCore、Lilu、VirtualSMC、NVMeFix、BlueToolFixup | [Acidanthera](https://github.com/acidanthera)，对应上游授权文件保存在 licenses/ |
 | IntelBluetoothFirmware / IntelBTPatcher、旧 AirportItlwm | [OpenIntelWireless](https://github.com/OpenIntelWireless)，保留原授权及上游来源 |
 | ForbiddenItlwm | [retropineaple/ForbiddenItlwm](https://github.com/retropineaple/ForbiddenItlwm)，保留原授权及版权 |
+| RyzenHV 0.7.8 | [OverlordDev/ryzen-hypervisor.framework](https://github.com/OverlordDev/ryzen-hypervisor.framework/tree/4e28aba35752fb792209599e3229eec06fa72d4d)，保留原包许可文本，见 licenses/RyzenHV-* |
 | USBToolBox / UTBDefault | [USBToolBox/kext](https://github.com/USBToolBox/kext)，本次 API 未返回独立 LICENSE；不纳入本项目 MIT 范围 |
 | AMFIPass | [OCLP 原发布文件](https://github.com/dortania/OpenCore-Legacy-Patcher/tree/main/payloads/Kexts/Acidanthera)，独立源码与授权尚未核实，不纳入 MIT 范围 |
 | AppleMCEReporterDisabler、AppleIGC、OEM ACPI | 来源尚未完整核实；保留现用标识和文件哈希，不宣称是原创 |
@@ -15,6 +16,8 @@
 | 运行环境的大型依赖 | 由使用者从固定上游包取得；条款见下文及 licenses/nullarc-THIRD_PARTY_NOTICES.md |
 
 Required Notice: Copyright (c) 2026 NullMoth Systems (https://nullmothsystems.com)
+
+2026-12-05 参考中的 Metal / 内核 / Mesa 修改与源码同样保留原组件授权。新的 Docker PID 维护源码与本仓库自写的准备脚本属于原机辅助维护部分；不包含 Docker.app、虚拟磁盘、账号配置或容器数据。私人启动令牌和实际部署清单没有公开。
 
 ## 大型依赖
 

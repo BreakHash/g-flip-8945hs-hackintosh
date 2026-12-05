@@ -13,9 +13,36 @@ ROOT = Path(__file__).resolve().parents[1]
 spec = importlib.util.spec_from_file_location("prepare_runtime", ROOT / "scripts/prepare-runtime.py")
 runtime = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(runtime)
+kernel_spec = importlib.util.spec_from_file_location("check_baseline_kernel", ROOT / "scripts/check-baseline-kernel.py")
+kernel = importlib.util.module_from_spec(kernel_spec)
+kernel_spec.loader.exec_module(kernel)
 
 
 class PreparationSafety(unittest.TestCase):
+    def test_same_build_different_kernel_uuid_is_rejected(self):
+        loaded = "95 0 org.drip.PhxBringup (1.0.0) B67FEDBD-85AA-32EE-95A4-8C11DE7922D5"
+        self.assertFalse(kernel.kernel_matches(loaded, "2C66EF1B-CD6C-31DC-9307-478FC067A122"))
+
+    def test_matching_kernel_uuid_is_admitted(self):
+        expected = "2C66EF1B-CD6C-31DC-9307-478FC067A122"
+        self.assertTrue(kernel.kernel_matches("95 0 org.drip.PhxBringup (1.0.0) " + expected.lower(), expected))
+
+    def test_uuid_on_unrelated_driver_is_not_admitted(self):
+        expected = "2C66EF1B-CD6C-31DC-9307-478FC067A122"
+        self.assertFalse(kernel.kernel_matches("62 0 com.overlorddev.RyzenHV " + expected, expected))
+
+    def test_current_trial_cannot_generate_auto_install_profile(self):
+        with tempfile.TemporaryDirectory() as d:
+            base = Path(d)
+            output = base / "EFI-current"
+            result = subprocess.run([sys.executable, str(ROOT / "scripts/prepare-efi.py"),
+                                     "--snapshot", "2026-12-05", "--profile", "install",
+                                     "--supplement-from", str(base), "--identity-json", str(base / "identity.json"),
+                                     "--output", str(output)], capture_output=True, text=True)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("one-shot trial", result.stderr)
+            self.assertFalse(output.exists())
+
     def test_archive_traversal_is_rejected(self):
         with tempfile.TemporaryDirectory() as d:
             base = Path(d).resolve()

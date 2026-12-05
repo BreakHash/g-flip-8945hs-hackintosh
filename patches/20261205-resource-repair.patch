@@ -1,0 +1,364 @@
+--- baseline/NVMTLDevice.m
++++ candidate/NVMTLDevice.m
+@@ -144,6 +144,7 @@
+ @interface NVMTLDevice : MTLIOAccelDevice <MTLDevice, MTLDeviceSPI>
+ @end
+ #import "NVMTLObjects.h"
++#import "nvmtl_surface_owner.h"
+ void nvmtl_vendor_compile_airs(NSDictionary<NSString *, NSString *> *airs,
+                                NSDictionary<NSString *, NSString *> *stages);
+ void nvmtl_vendor_attach_sass(id device, id pipelineState, id function);
+@@ -982,7 +983,7 @@
+     return rc;
+ }
+ 
+-static char nvmtl_surface_cache_key, nvmtl_surface_keep_key;
++static char nvmtl_surface_cache_key;
+ // A surface's backing (a private image, or the surface's own pages imported for the GPU) lives as long as the application
+ // keeps the surface, not just as long as one of its wrappers: CoreImage makes a new MTLTexture for every pass over a
+ // pooled IOSurface and lets the previous one go first, and with only the weak cache entry the next pass would get a fresh
+@@ -991,15 +992,6 @@
+ // frame, a sixth of WindowServer's frame time, 2026-10-21). The backing holds the surface, so its ID cannot be reused
+ // while the entry stands; entries whose surface only the backing still holds are dropped at the next insert.
+ // Called under @synchronized(device).
+-static void nvmtl_surface_keep(id dev, NSString *key, NVMTLTexture *t) {
+-    NSMutableDictionary *keep = objc_getAssociatedObject(dev, &nvmtl_surface_keep_key);
+-    if (!keep) { keep = [NSMutableDictionary new]; objc_setAssociatedObject(dev, &nvmtl_surface_keep_key, keep, OBJC_ASSOCIATION_RETAIN_NONATOMIC); }
+-    for (NSString *k in keep.allKeys) {
+-        NVMTLTexture *b = keep[k];
+-        if (!b->_surf || CFGetRetainCount(b->_surf) <= 1) [keep removeObjectForKey:k];
+-    }
+-    keep[key] = t;
+-}
+ - (id<MTLTexture>)newTextureWithDescriptor:(MTLTextureDescriptor *)d iosurface:(IOSurfaceRef)surf plane:(NSUInteger)plane {
+     @synchronized(self) {
+         NSMapTable *cache = objc_getAssociatedObject(self, &nvmtl_surface_cache_key);
+@@ -1042,10 +1034,13 @@
+             return alias;
+         }
+     }
++    if (surf) CFRetain(surf);
++    nvmtl_surface_owner_collect();
++    if (surf) CFRelease(surf);
+     if (nvmtl_surface_image_create(t, surf, plane, (uint32_t)w, (uint32_t)h, vkf, bpp, a8, wantStex)) {
+         nvlog("newTextureWithDescriptor:iosurface:plane: image create FAILED (%zux%zu)", w, h); return nil; }
+     t->_q = nvmtl_device_queue();
+-    t->_surf = surf; if (surf) { CFRetain(surf); t->_surfOwned = YES; }
++    t->_surf = surf; if (surf) { CFRetain(surf); t->_surfOwned = YES; nvmtl_surface_owner_register(t); }
+     t->_plane = plane;
+     t->_fmt = d.pixelFormat;
+     t->_stex = t->_i.storage != 0;
+--- baseline/NVMTLObjects.m
++++ candidate/NVMTLObjects.m
+@@ -11,6 +11,7 @@
+ void nvlog(const char *fmt, ...);
+ 
+ #import "NVMTLObjects.h"
++#import "nvmtl_surface_owner.h"
+ #import "nvmtl_sampler_key.h"
+ #import <objc/runtime.h>
+ #import <objc/message.h>
+@@ -1200,7 +1201,11 @@
+     if (_stTwin.img) nvmtl_vk_image_destroy(&_stTwin);
+     if (!_parent && _vramOn) { nvmtl_vk_buffer_destroy(&_vramBuf); _vramOn = NO; }
+     if (!_parent && (_hostOn || _hostCopy)) { nvmtl_vk_buffer_destroy(&_hostBuf); _hostOn = _hostCopy = NO; }
+-    if (_surfOwned && _surf) CFRelease(_surf);
++    if (_surfOwned && _surf) {
++        nvmtl_surface_owner_unregister(self);
++        CFRelease(_surf);
++        _surfOwned = NO; _surf = NULL;
++    }
+     if (_subHeap) { NVMTLHeap *h = _subHeap; NSUInteger c = _subCharge; _subHeap = nil; _subCharge = 0;
+                     if (_subPlaced && c) { _subPlaced = NO; [h nvmtlGiveRange:_heapOffset length:c]; }
+                     [h nvmtlReleaseSubAllocation:c]; }
+--- baseline/nvmtl_surface_owner.h
++++ candidate/nvmtl_surface_owner.h
+@@ -0,0 +1,137 @@
++#pragma once
++#import <Foundation/Foundation.h>
++#import <objc/runtime.h>
++#import <dispatch/dispatch.h>
++
++// Process-wide bookkeeping for the actual CFRetain owners, including uncached
++// VRAM roots. Neither registry owns a texture, surface, device or keep dictionary.
++// This retains the existing CFGetRetainCount heuristic: framework/transient
++// retains can delay collection; the count is not a formal external-lifetime API.
++static char nvmtl_surface_keep_key;
++static NSMutableDictionary<NSValue *, NSHashTable<NVMTLTexture *> *> *nvmtl_surface_owners;
++static NSHashTable<NSMutableDictionary *> *nvmtl_surface_keeps;
++
++static NSObject *nvmtl_surface_owner_monitor(void) {
++    static NSObject *monitor;
++    static dispatch_once_t once;
++    dispatch_once(&once, ^{ monitor = [NSObject new]; });
++    return monitor;
++}
++
++static NSHashTable *nvmtl_surface_owner_weak_identity_set(void) {
++    // Mutable dictionaries compare/hash by contents, so default object equality
++    // would merge different devices' empty keeps and break after mutation.
++    return [NSHashTable hashTableWithOptions:NSPointerFunctionsWeakMemory |
++                                            NSPointerFunctionsObjectPointerPersonality];
++}
++
++static void nvmtl_surface_owner_register(NVMTLTexture *root) {
++    if (!root || root->_parent || !root->_surfOwned || !root->_surf) return;
++    @autoreleasepool {
++        @synchronized (nvmtl_surface_owner_monitor()) {
++            if (!nvmtl_surface_owners) nvmtl_surface_owners = [NSMutableDictionary new];
++            NSValue *key = [NSValue valueWithPointer:root->_surf];
++            NSHashTable *owners = nvmtl_surface_owners[key];
++            if (!owners) nvmtl_surface_owners[key] = owners = nvmtl_surface_owner_weak_identity_set();
++            [owners addObject:root];
++        }
++    }
++}
++
++static void nvmtl_surface_owner_unregister(__unsafe_unretained NVMTLTexture *root) {
++    if (!root || !root->_surf) return;
++    @autoreleasepool {
++        @synchronized (nvmtl_surface_owner_monitor()) {
++            NSValue *key = [NSValue valueWithPointer:root->_surf];
++            NSHashTable *owners = nvmtl_surface_owners[key];
++            [owners removeObject:root];
++            if (!owners.count) [nvmtl_surface_owners removeObjectForKey:key];
++            if (!nvmtl_surface_owners.count) nvmtl_surface_owners = nil;
++            if (!nvmtl_surface_keeps.count) nvmtl_surface_keeps = nil;
++        }
++    }
++}
++
++// Caller holds the one process-wide monitor. Hold every weakly loaded owner and
++// keep until after unlock: deleting keep entries must never be the final release
++// under this monitor. Active views/command buffers retain their roots normally.
++static void nvmtl_surface_owner_collect_locked(NSMutableArray *releaseAfterUnlock) {
++    NSArray *keeps = nvmtl_surface_keeps.allObjects ?: @[];
++    [releaseAfterUnlock addObjectsFromArray:keeps];
++    NSMutableDictionary<NSValue *, NSArray<NVMTLTexture *> *> *snapshots = [NSMutableDictionary new];
++    for (NSValue *key in nvmtl_surface_owners.allKeys) {
++        NSArray<NVMTLTexture *> *owners = nvmtl_surface_owners[key].allObjects ?: @[];
++        [releaseAfterUnlock addObjectsFromArray:owners];
++        if (!owners.count) {
++            [nvmtl_surface_owners removeObjectForKey:key];
++            continue;
++        }
++        snapshots[key] = owners;
++    }
++    // Load all weak owners before any keep mutation so every counted surface
++    // retain stays stable throughout this collection pass.
++    NSMutableSet<NSValue *> *collectable = [NSMutableSet new];
++    for (NSValue *key in snapshots) {
++        NSArray<NVMTLTexture *> *owners = snapshots[key];
++        IOSurfaceRef surface = (IOSurfaceRef)key.pointerValue;
++        NSUInteger internalOwners = 0;
++        for (NVMTLTexture *root in owners)
++            if (!root->_parent && root->_surfOwned && root->_surf == surface) ++internalOwners;
++        if (!internalOwners || CFGetRetainCount(surface) > (CFIndex)internalOwners) continue;
++        // Count distinct owner objects, never dictionary keys. Remove every
++        // descriptor/plane/device keep for this exact pointer without merging
++        // incompatible images or explicitly destroying any live resource.
++        [collectable addObject:key];
++    }
++    for (NSMutableDictionary *keep in keeps) {
++        for (id cacheKey in keep.allKeys) {
++            NVMTLTexture *root = keep[cacheKey];
++            if (root && [collectable containsObject:[NSValue valueWithPointer:root->_surf]]) {
++                [releaseAfterUnlock addObject:root];
++                [keep removeObjectForKey:cacheKey];
++            }
++        }
++    }
++    if (!nvmtl_surface_owners.count) nvmtl_surface_owners = nil;
++    // Rebuild the weak set to discard dead slots; empty keeps can re-register
++    // on their next insertion. No per-surface empty bucket remains indefinitely.
++    NSHashTable *liveKeeps = nvmtl_surface_owner_weak_identity_set();
++    for (NSMutableDictionary *keep in keeps) if (keep.count) [liveKeeps addObject:keep];
++    nvmtl_surface_keeps = liveKeeps.count ? liveKeeps : nil;
++}
++
++static void nvmtl_surface_owner_collect(void) {
++    // Foundation weak loads/allObjects may autorelease temporary strong owners.
++    // Drain those snapshots here, after unlock, rather than inheriting a long
++    // caller autorelease pool and delaying the backing's actual retirement.
++    @autoreleasepool {
++        __attribute__((objc_precise_lifetime)) NSMutableArray *releaseAfterUnlock = [NSMutableArray new];
++        @synchronized (nvmtl_surface_owner_monitor()) {
++            nvmtl_surface_owner_collect_locked(releaseAfterUnlock);
++        }
++        [releaseAfterUnlock removeAllObjects];
++    }
++}
++
++// All explicit keep creation/insertion/removal uses the process-wide monitor.
++// The surrounding device lock continues to protect that device's weak cache.
++static void nvmtl_surface_keep(id dev, NSString *key, NVMTLTexture *root) {
++    if (!dev || !key || !root) return;
++    @autoreleasepool {
++        __attribute__((objc_precise_lifetime)) NSMutableArray *releaseAfterUnlock = [NSMutableArray new];
++        @synchronized (nvmtl_surface_owner_monitor()) {
++            NSMutableDictionary *keep = objc_getAssociatedObject(dev, &nvmtl_surface_keep_key);
++            if (!keep) {
++                keep = [NSMutableDictionary new];
++                objc_setAssociatedObject(dev, &nvmtl_surface_keep_key, keep, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
++            }
++            if (!nvmtl_surface_keeps) nvmtl_surface_keeps = nvmtl_surface_owner_weak_identity_set();
++            [nvmtl_surface_keeps addObject:keep];
++            NVMTLTexture *replaced = keep[key];
++            if (replaced) [releaseAfterUnlock addObject:replaced];
++            keep[key] = root;
++            nvmtl_surface_owner_collect_locked(releaseAfterUnlock);
++        }
++        [releaseAfterUnlock removeAllObjects];
++    }
++}
+--- baseline/nvmtl_vk.c
++++ candidate/nvmtl_vk.c
+@@ -168,6 +168,7 @@
+ static uint64_t g_img_align, g_sys_align;
+ void (*nvmtl_purge_report_hook)(const char *why);
+ static _Atomic uint64_t g_budget_delta;
++static uint64_t g_budget_emergency_pending;
+ static _Atomic int g_budget_stale;
+ static pthread_mutex_t g_budget_cache_lock = PTHREAD_MUTEX_INITIALIZER;
+ static void nvmtl_vk_budget_charge(uint64_t bytes)
+@@ -1642,10 +1643,9 @@
+     return best;
+ }
+ void nvmtl_vk_mem_split(uint64_t *vram, uint64_t *sys) { if (vram) *vram = g_vram_bytes; if (sys) *sys = g_sys_bytes; }
+-static int nvmtl_vk_vram_budget_snapshot(uint64_t *budget, uint64_t *used, uint64_t *charged)
++static int nvmtl_vk_vram_budget_snapshot_locked(uint64_t *budget, uint64_t *used, uint64_t *charged)
+ {
+     static uint64_t cb, cu, when; static int measured;
+-    pthread_mutex_lock(&g_budget_cache_lock);
+     uint64_t now = clock_gettime_nsec_np(CLOCK_MONOTONIC_RAW);
+     if (!when || g_budget_stale || now - when > 50000000ull) {
+         g_budget_stale = 0;
+@@ -1663,10 +1663,58 @@
+         g_budget_delta = 0;
+     }
+     *budget = cb; *used = cu;
+-    if (charged) *charged = atomic_load(&g_budget_delta);
+-    const int result = measured;
++    if (charged) {
++        const uint64_t delta = atomic_load(&g_budget_delta);
++        *charged = g_budget_emergency_pending > UINT64_MAX - delta ? UINT64_MAX : delta + g_budget_emergency_pending;
++    }
++    return measured;
++}
++static int nvmtl_vk_vram_budget_snapshot(uint64_t *budget, uint64_t *used, uint64_t *charged)
++{
++    pthread_mutex_lock(&g_budget_cache_lock);
++    const int result = nvmtl_vk_vram_budget_snapshot_locked(budget, used, charged);
+     pthread_mutex_unlock(&g_budget_cache_lock);
+     return result;
++}
++static uint64_t nvmtl_vk_emergency_vram_reserve(uint32_t mt, uint64_t wanted)
++{
++    if (mt >= g_memp.memoryTypeCount || !wanted || wanted > UINT64_MAX - 65535ull)
++        return 0;
++    const VkMemoryPropertyFlags flags = g_memp.memoryTypes[mt].propertyFlags;
++    if (!(flags & VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT) || (flags & VK_MEMORY_PROPERTY_PROTECTED_BIT))
++        return 0;
++    uint32_t heap = 0;
++    uint64_t card = 0;
++    for (uint32_t i = 0; i < g_memp.memoryHeapCount; i++)
++        if ((g_memp.memoryHeaps[i].flags & VK_MEMORY_HEAP_DEVICE_LOCAL_BIT) && g_memp.memoryHeaps[i].size > card) {
++            card = g_memp.memoryHeaps[i].size;
++            heap = i;
++        }
++    if (!card || g_memp.memoryTypes[mt].heapIndex != heap)
++        return 0;
++    const uint64_t reserve = (wanted + 65535ull) & ~65535ull;
++    pthread_mutex_lock(&g_budget_cache_lock);
++    g_budget_stale = 1;
++    uint64_t budget = 0, used = 0, charged = 0;
++    const int measured = nvmtl_vk_vram_budget_snapshot_locked(&budget, &used, &charged);
++    const uint64_t cap = card < budget ? card : budget;
++    uint64_t available = cap > used ? cap - used : 0;
++    available = available > charged ? available - charged : 0;
++    const int admitted = measured && budget && reserve <= available && reserve <= UINT64_MAX - g_budget_emergency_pending;
++    if (admitted)
++        g_budget_emergency_pending += reserve;
++    pthread_mutex_unlock(&g_budget_cache_lock);
++    return admitted ? reserve : 0;
++}
++static void nvmtl_vk_emergency_vram_finish(uint64_t reserve, int success)
++{
++    pthread_mutex_lock(&g_budget_cache_lock);
++    g_budget_emergency_pending -= reserve;
++    if (success) {
++        const uint64_t delta = atomic_load(&g_budget_delta);
++        atomic_store(&g_budget_delta, reserve > UINT64_MAX - delta ? UINT64_MAX : delta + reserve);
++    }
++    pthread_mutex_unlock(&g_budget_cache_lock);
+ }
+ static int nvmtl_vk_vram_budget(uint64_t *budget, uint64_t *used)
+ {
+@@ -1803,7 +1851,8 @@
+     uint64_t bud = 0, used = 0, freev = 0; int measured = 0;
+     int gate = nvmtl_vk_vram_wall(mr->size, &freev, &bud, &used, &measured);
+     VkResult r = VK_ERROR_OUT_OF_DEVICE_MEMORY;
+-    if (!gate) r = pvkAllocateMemory(g_dev, &mai, NULL, mem);
++    int local_attempted = 0, budget_charged = 0;
++    if (!gate) { local_attempted = 1; r = pvkAllocateMemory(g_dev, &mai, NULL, mem); }
+     else nvlog("vk: soft VRAM gate: %llu MB free on the card, this %s image wants %llu MB + %llu MB headroom -> SYSTEM MEMORY (heapUsage %llu of budget %llu MB, %s)",
+                (unsigned long long)(freev >> 20), what, (unsigned long long)(mr->size >> 20),
+                (unsigned long long)(NVMTL_VRAM_HEADROOM >> 20), (unsigned long long)(used >> 20),
+@@ -1814,6 +1863,7 @@
+         t_in_reclaim = 0;
+         if (freed) {
+             mai.memoryTypeIndex = (uint32_t)mt;
++            local_attempted = 1;
+             r = pvkAllocateMemory(g_dev, &mai, NULL, mem);
+             g_res2_evict_calls++; if (r == VK_SUCCESS) g_res2_evict_won++;
+             { static unsigned said; if (said++ < 8 || said % 4096 == 0)
+@@ -1827,7 +1877,7 @@
+     if (r == VK_ERROR_OUT_OF_DEVICE_MEMORY || r == VK_ERROR_OUT_OF_HOST_MEMORY) {
+         unsigned tried = 0;
+         for (uint32_t i = 0; i < g_memp.memoryTypeCount; i++)
+-            if ((mr->memoryTypeBits & (1u << i)) && !(g_memp.memoryTypes[i].propertyFlags & VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT)) {
++            if ((mr->memoryTypeBits & (1u << i)) && !(g_memp.memoryTypes[i].propertyFlags & (VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT | VK_MEMORY_PROPERTY_PROTECTED_BIT))) {
+                 mai.memoryTypeIndex = i;
+                 *mem = VK_NULL_HANDLE;
+                 tried++;
+@@ -1835,15 +1885,29 @@
+                 if (r == VK_SUCCESS) { *sysmem = 1; break; }
+                 if (r != VK_ERROR_OUT_OF_DEVICE_MEMORY && r != VK_ERROR_OUT_OF_HOST_MEMORY) break;
+             }
+-        if (r == VK_SUCCESS) { g_spilled++;
++        if (gate && !local_attempted && tried &&
++            (r == VK_ERROR_OUT_OF_DEVICE_MEMORY || r == VK_ERROR_OUT_OF_HOST_MEMORY)) {
++            const uint64_t reserve = nvmtl_vk_emergency_vram_reserve((uint32_t)mt, mr->size);
++            if (reserve) {
++                mai.memoryTypeIndex = (uint32_t)mt;
++                *mem = VK_NULL_HANDLE;
++                r = pvkAllocateMemory(g_dev, &mai, NULL, mem);
++                nvmtl_vk_emergency_vram_finish(reserve, r == VK_SUCCESS);
++                budget_charged = r == VK_SUCCESS;
++                nvlog("vk: %s image measured-budget emergency VRAM retry after %u ordinary system-memory OOM attempts -> %d",
++                      what, tried, r);
++            }
++        }
++        if (r == VK_SUCCESS && *sysmem) { g_spilled++;
+             if (nvmtl_purge_report_hook) nvmtl_purge_report_hook(what);
+             nvlog("vk: %s image SPILLED to system memory (%s): images hold %llu MB VRAM + %llu MB system, heapUsage %llu MB, %llu MB free, %llu spilled so far",
+                   what, gate ? "our soft gate" : "RM refused it",
+                   (unsigned long long)(g_vram_bytes >> 20), (unsigned long long)(g_sys_bytes >> 20),
+                   (unsigned long long)(used >> 20), (unsigned long long)(freev >> 20),
+                   (unsigned long long)g_spilled); }
+-        else nvlog("vk: %s image allocation failed after %u compatible system-memory attempts (bits 0x%x) -> %d", what, tried, mr->memoryTypeBits, r);
+-    }
++        else if (r != VK_SUCCESS) nvlog("vk: %s image allocation failed after %u compatible system-memory attempts (bits 0x%x) -> %d", what, tried, mr->memoryTypeBits, r);
++    }
++    if (r == VK_SUCCESS && !*sysmem && !budget_charged) nvmtl_vk_budget_charge(mr->size);
+     if (r != VK_SUCCESS) *mem = VK_NULL_HANDLE;
+     return r;
+ }
+@@ -1853,7 +1917,6 @@
+     VkResult result = nvmtl_vk_alloc_image_mem(mr, &memory, sysmem, what);
+     if (result == VK_SUCCESS) {
+         *out = memory;
+-        if (!*sysmem) nvmtl_vk_budget_charge(mr->size);
+     }
+     return result;
+ }

@@ -1,5 +1,7 @@
 # 组件版本与补齐方式
 
+本页主要对应 **2026-12-01 历史快照**。2026-12-05 的 EFI、RyzenHV / Docker 和单次显卡修正已另行留档，状态与限制见 [最新更新](UPDATE-20261205.md)。不要把历史验证当作最新候选的验证。
+
 ## 当前 EFI 中的 kext
 
 下表来自现用 config.plist 和各组件 Info.plist。启用不代表功能已经完整验证。各文件 SHA-256 以 [efi-files.json](../manifests/efi-files.json) 为准，恢复时应匹配文件而不是只看版本号。

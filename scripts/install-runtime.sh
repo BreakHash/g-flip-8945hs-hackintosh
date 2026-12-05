@@ -24,6 +24,7 @@ PY
 [ "$(sw_vers -productVersion)" = 26.7.3 ] && [ "$(sw_vers -buildVersion)" = 25G342 ] || {
     echo 'Only macOS 26.7.3 (25G342) is archived as verified. Stop and revalidate other versions.'; exit 1;
 }
+/usr/bin/python3 "$SCRIPT_DIR/check-baseline-kernel.py"
 REGISTRY=$(/usr/sbin/ioreg -r -c PhxBringup -l -w0)
 case "$REGISTRY" in *'"phx-build" = 48'*) ;; *) echo 'Boot with the paired EFI build-48 PhxBringup first.'; exit 1;; esac
 case "$REGISTRY" in *'"phx-vcn-port" = "4k-main-v1"'*) ;; *) echo 'Unexpected kernel port.'; exit 1;; esac

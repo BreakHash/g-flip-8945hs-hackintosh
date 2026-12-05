@@ -1,0 +1,48 @@
+{
+  "status": "postboot_startup_verification_passed",
+  "checkedAt": "2026-12-05T20:37:46.633392+08:00",
+  "bootTime": "2026-12-05T20:31:48.710480+08:00",
+  "observationSecondsSinceBoot": 357,
+  "WindowServerRestartObservedThisBoot": false,
+  "newWindowServerCrashReport": false,
+  "loadedUUIDs": {
+    "kernel": "B67FEDBD-85AA-32EE-95A4-8C11DE7922D5",
+    "MetalPlugin": "EFDD6FDF-EFFC-3F43-A69B-5C77D0CABE5D",
+    "VulkanICD": "3CA282E4-6420-33DA-B0B1-7658F83C1406"
+  },
+  "evidence": "Kernel loaded list matches new UUID; current-boot plugin log explicitly records loaded Metal and ICD images.",
+  "accelerationEnabled": true,
+  "physicalMode": {
+    "width": 3840,
+    "height": 2160,
+    "refreshHz": 60
+  },
+  "criticalDriverErrorCounts": {
+    "vaMapFailure": 0,
+    "gpuvmRejected": 0,
+    "imageAllocationFailure": 0,
+    "iosurfaceTextureFailure": 0,
+    "deviceLost": 0,
+    "textureBufferNil": 0,
+    "bufferRefillFailure": 0
+  },
+  "bufferLayoutCompatibilityFallbacks": 8,
+  "privateBufferTextureFallbacks": 8,
+  "lastBufferCensus": {
+    "made": 28672,
+    "gone": 28484,
+    "live": 188
+  },
+  "oneShotTokenConsumed": true,
+  "bootPendingCleared": true,
+  "basicProtectionRetained": true,
+  "nextBootArmingAbsent": true,
+  "currentCheckInitializedGPU": false,
+  "currentCheckRanStressTest": false,
+  "permanentEnablementChanged": false,
+  "sustainedStabilityVerified": false,
+  "hardwareVideoDecodeVerified": false,
+  "all4KVideoFrameMixingResolved": false,
+  "limits": "Startup and a short normal-use interval only. Registry properties and readable driver logs are not a sustained playback or hardware-decoder test.",
+  "sourceReportSHA256": "08eac8d589fc6557807ea11a170d7abef2333b70e397567e9d5b11487d559653"
+}

@@ -1,0 +1,42 @@
+{
+  "checkedAt": "2026-12-02T11:20:41+08:00",
+  "sourceReportSHA256": "03604379ec65a97e1c270a2d6d6bc93ea233bc0a063ef2e883794f810459438e",
+  "video": {
+    "bootAutostartPassed": true,
+    "nativeStartupFrames": 96,
+    "actualBrowserDecoding": {
+      "h264": {
+        "frames": 16,
+        "width": 128,
+        "height": 96,
+        "hashesMatch": true,
+        "kernelSubmissions": 17,
+        "sandboxDisabled": false,
+        "noTestInterposer": true
+      },
+      "hevc": {
+        "frames": 16,
+        "width": 128,
+        "height": 96,
+        "hashesMatch": true,
+        "kernelSubmissions": 17,
+        "sandboxDisabled": false,
+        "noTestInterposer": true
+      },
+      "av1": {
+        "frames": 16,
+        "width": 128,
+        "height": 96,
+        "hashesMatch": true,
+        "kernelSubmissions": 17,
+        "sandboxDisabled": false,
+        "noTestInterposer": true
+      }
+    },
+    "bitDepth": 8,
+    "video4KPlaybackVerified": false,
+    "Main10HDRVerified": false
+  },
+  "latest20261205RepairHardwareVideoDecodeVerified": false,
+  "latest20261205YouTubeVP9FrameCorruptionResolved": false
+}

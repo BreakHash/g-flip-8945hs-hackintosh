@@ -1,48 +1,46 @@
 # 给以后重装的自己
 
-目标是恢复这次已经验证的组合，避免再次从一堆试验版里找正确文件。先保存完整私人离线包和自己的 macOS 安装器，再考虑重装。
+最后整理：2026-12-05。先确认要恢复哪一个日期的配置，再备份和重装。**最新显卡仍是单次试启状态，不能把“当前能显示”当作永久启用已经验证。**
 
-## 重装前现在就存好
+## 保留两份私人备份
 
-1. 仓库外 `hackintosh-private-20261201` 中的完整现用 EFI 导出和 `G-FLIP-private-reinstall-20261201.zip`。它含自己的序列号、UUID、ROM 及未公开的驱动，**只保存在自己控制的离线存储，不上传公开仓库或 issue**。
-2. 私人包内的 `runtime/`、本仓库的文档和脚本、原始 `nullarc-0.4.0-alpha.zip`、对应 SHA256SUMS。
-3. 自己合法取得的 macOS 26.7.3 / 25G342 完整安装器；Apple 日后未必还提供这个版本。
-4. 正常启动时的 BIOS 设置照片、USB-C 连接方式、可启动救援 U 盘。
-5. 数据备份。EFI 备份不包含个人文件、应用配置、钥匙串、Wi-Fi 密码或整个系统。
+- `hackintosh-private-20261201/G-FLIP-private-reinstall-20261201.zip`：12 月 1 日的完整历史 EFI、已离线组装的旧显卡运行环境和文档。
+- `hackintosh-private-20261205/G-FLIP-private-backup-20261205.zip`：12 月 5 日现用 EFI、系统显卡文件、GPU / 视频目录、RyzenHV 系统工具、启动服务和当日仓库资料。属于当前状态留档，包含已消费的单次流程资料，不是可重放授权的稳定安装包。
 
-私人离线包保留原机身份，方便同一台电脑恢复 iCloud 等身份关联；换到另一台电脑时必须重新生成身份。私人包里的旧引导备份只用于排障，默认恢复应使用清单标明的当前 `EFI-current`。
+两份都含个人身份或路径，不公开上传；连同 SHA256SUMS 私人校验文件再复制到外置盘。另存自己合法取得的 macOS 26.7.3 / 25G342 完整安装器、重要数据、应用配置和钥匙串。仓库和 EFI 不能替代数据备份。
 
-## 下次按这个顺序
+用 macOS `ditto -x -k /path/to/archive.zip /path/to/new-folder` 解压，以保留 Vulkan loader 等符号链接。目标应是新目录。
 
-| 次序 | 做什么 | 通过条件 |
+## 当前建议的恢复顺序
+
+| 次序 | 操作 | 验收 |
 | --- | --- | --- |
-| 1 | 校验私人包 SHA256SUMS、解压到另一块盘 | 归档完整，自己的文件仍在 |
-| 2 | 按 INSTALL.md 制作安装盘和可回退引导 | 可以从 U 盘进入基础系统或安装器 |
-| 3 | 核对安装目标和多系统分区 | 不依赖旧的 disk0 / disk1 编号 |
-| 4 | 安装固定版本 macOS | `sw_vers` 为 26.7.3 / 25G342 |
-| 5 | 从私人包恢复自己的 EFI，先通过 U 盘启动 | build 48 与自己的 SMBIOS 正确 |
-| 6 | 对离线包的 `runtime` 运行安装检查和安装 | 系统内重新生成 AuxKC，不复制旧 KC |
-| 7 | 先重启验证应用加速，再 arm 桌面并手动重启 | 日志完成，4K HiDPI 与桌面计数正常 |
-| 8 | 重建自己的 Wi-Fi 连接，配对蓝牙音箱，关闭睡眠 | 网络和音频在重启后正常 |
-| 9 | 多次启动通过后，手动固定到内置 EFI | 仍保留另一份救援引导 |
+| 1 | 校验归档，保存已有可启动救援盘 | 文件完整，原始备份未覆盖 |
+| 2 | 核对物理磁盘和多系统分区 | 不照抄旧 disk0 / disk1，不格式化整块多系统盘 |
+| 3 | 安装固定版本系统 | macOS 26.7.3 / 25G342 |
+| 4 | 先准备当前日期的基础显示 / 救援 EFI | 自己的 SMBIOS，PhxBringup 禁用，显示 OpenCore 菜单 |
+| 5 | 恢复网络并单独恢复 RyzenHV / Docker | 固定 0.7.8 与 4.97.0，实际 guest 和容器通过 |
+| 6 | 按对应日期审核显卡文件和启动策略 | 内核 UUID、Metal、Mesa、解码器和服务互相匹配 |
+| 7 | 显卡继续采用明确批准的单次验证流程 | 不重放旧 token，不直接复制 m2 / NVRAM 授权状态 |
+| 8 | 完成重启、实际播放和长期观察后再考虑永久启用 | 未通过前保留基础显示和另一份救援盘 |
 
-私人包的运行环境已离线组装好，可直接指定路径：
+生成最新参考的保守配置（路径换成自己的）：
 
 ```sh
-bash scripts/install-runtime.sh --check /path/to/private-package/runtime
-sudo bash scripts/install-runtime.sh --apply /path/to/private-package/runtime
+python3 scripts/prepare-efi.py --snapshot 2026-12-05 --profile rescue \
+  --supplement-from /path/to/private-backup/EFI-current \
+  --identity-from /path/to/private-backup/EFI-current/OC/config.plist \
+  --output build/EFI-rescue-20261205
 ```
 
-完整操作和验收仍以 [INSTALL.md](INSTALL.md) 为准。安装后保留 `phxboot` 的失败保护；不要因为它触发了一次回退就删除所有保护标记。
+这个配置移除了依赖原机旧备份的恢复工具，禁用 PhxBringup 并显示菜单，尚未实际进行 U 盘启动验证。应优先保留自己已有的可启动救援盘。最新参考不提供自动生成图形安装 / 永久 arm 配置的入口。
 
-## 这几件事不要混着做
+## 显卡恢复最容易漏掉的部分
 
-不要同时换系统版本、刷 BIOS、升级 OpenCore、换显卡插件和改内核。当前组合中：
+单有 EFI 不能恢复系统里的 PhxAccel、Metal、Mesa、视频依赖、固件和开机服务。反过来，复制整个 GPU 目录和旧启动状态也不能安全重放一次性启动。
 
-- EFI 的 PhxBringup 是 build 48。
-- `phxctl` / `mesboot` 是兼容 build 34 / 48 的配套版本。
-- Metal 插件是 `64e4e056…` 的稳定性修正版本，不是尚未启用的新视频解码版本。
-- `PhxAccel` 与 Mesa RADV 保持固定 `v0.4.0-alpha` 包中的版本。
-- 运行时必须有 `display-layout-guard.py`，GOP 与 PSP 保留区不能重叠。
+12 月 1 日和 5 日的内核都可能报告 build 48，但 UUID 不同。旧 `install-runtime.sh` / `desktop-gpu.sh --arm` 现在会拒绝新内核和新启动策略，避免混装。历史安装步骤见 [INSTALL.md](INSTALL.md)，最新修正范围见 [UPDATE-20261205.md](UPDATE-20261205.md)。
 
-新组装脚本不是“已经成功重装一次”的证明。以后首次从空盘完成上述清单后，再把这条验证结果、系统 build 和对应文件哈希补充到仓库。
+不要从旧系统复制 Boot / System / Auxiliary kernel collections；在目标系统恢复匹配 kext 后本地生成。不要同时换系统、BIOS、OpenCore、Metal 和 Mesa。当前数据尚不能证明睡眠、4K 视频花屏和长期资源回收都已经修好。
+
+本次只验证备份、配置生成和仓库完整性，没有抹盘重装或物理救援启动。首次真正从空盘完成后，再把系统 build、对应归档哈希和验收结果补进仓库。

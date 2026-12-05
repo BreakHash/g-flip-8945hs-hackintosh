@@ -25,6 +25,18 @@ case "$MODE" in
 esac
 [ "$(id -u)" = 0 ] || { echo 'Use sudo for --arm.'; exit 1; }
 [ "$(sw_vers -buildVersion)" = 25G342 ] || { echo 'Unexpected macOS build.'; exit 1; }
+SCRIPT_DIR=$(cd "$(dirname "$0")" && pwd)
+/usr/bin/python3 "$SCRIPT_DIR/check-baseline-kernel.py"
+/usr/bin/python3 - "$SCRIPT_DIR/.." <<'PY'
+import hashlib,json,sys
+from pathlib import Path
+root=Path(sys.argv[1]).resolve()
+lock=json.loads((root/'manifests/runtime-lock.json').read_text())
+record=next(x for x in lock['overlay'] if x['path']=='gpu/phxboot.sh')
+actual=Path('/Users/Shared/gpu/phxboot.sh')
+if hashlib.sha256(actual.read_bytes()).hexdigest()!=record['sha256']:
+    raise SystemExit('Current startup policy is not the historical baseline. Refusing to arm desktop GPU.')
+PY
 /usr/bin/python3 "$G/display-layout-guard.py"
 # These commands inspect geometry/admission; they do not load firmware or start queues.
 "$G/phxctl/phxctl" layout >/dev/null
